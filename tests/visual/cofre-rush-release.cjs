@@ -53,7 +53,7 @@ test("Cofre Rush exposes a structured level rail, readable HUD and named touch c
     assert.deepEqual(await page.locator("#mobile-controls button").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label"))), ["Mover arriba", "Mover izquierda", "Mover abajo", "Mover derecha"]);
     assert.ok(await page.locator("#status").evaluate(element => Number.parseFloat(getComputedStyle(element).fontSize) >= 12));
     assert.equal(await page.locator("#score").getAttribute("aria-label"), "Puntaje restante");
-    assert.equal(await page.locator("#score").evaluate(element => getComputedStyle(element, "::before").content), '"PUNTOS"');
+    assert.equal((await page.locator(".game-first-score small").textContent()).trim(), "Puntos");
     const stageStyle = await page.locator("#stage").evaluate(element => ({ backgroundColor: getComputedStyle(element).backgroundColor, backgroundImage: getComputedStyle(element).backgroundImage }));
     assert.deepEqual(stageStyle, { backgroundColor: "rgb(0, 0, 0)", backgroundImage: "none" });
     const width = await page.locator("#stage canvas").evaluate(canvas => canvas.getBoundingClientRect().width);

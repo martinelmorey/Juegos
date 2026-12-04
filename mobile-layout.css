@@ -12,13 +12,19 @@
  /* REM Runner: preserve canvas ratio and use a stable two-row controller. */
  .runner-shell>header{padding-right:48px}.runner-shell .brand-logo{width:86px;margin:16px 0 8px}.runner-shell h1{font-size:42px;margin:6px 0 14px}.runner-hud{display:grid;grid-template-columns:1fr auto auto;gap:6px;padding:8px;font-size:9px}.runner-hud strong{grid-column:1/3;order:3;width:auto;margin:0}.runner-hud span#score{justify-self:end}.runner-hud button{padding:7px;font-size:10px}.runner-card canvas{width:100%;height:auto!important;aspect-ratio:16/9;object-fit:contain}.message{min-height:42px;padding:8px 10px}.controls{display:grid!important;grid-template-columns:repeat(3,1fr);position:sticky;bottom:6px;padding:7px;margin-top:10px}.controls button{width:100%;min-width:0;height:var(--tap);padding:5px;font-size:12px}.runner-shell .hint{font-size:9px;line-height:1.45}.reward-panel{width:100%}
 }
-@media(max-width:350px){.home .grid{grid-template-columns:1fr}.home .card{min-height:145px}.board-column>.mobile-controls button{font-size:17px}}
+
+@media(max-width:600px){body[data-ui="game-first"][data-game="connect"] .game-first-stage #stage{padding:0}body[data-ui="game-first"][data-game="connect"] .connect-grid{grid-template-columns:repeat(7,44px);gap:0;padding:0}}
+@media(max-width:350px){
+ body[data-ui="game-first"] :is(.play,.game-shell,.runner-shell){padding-left:6px!important;padding-right:6px!important}.home .grid{grid-template-columns:1fr}.home .card{min-height:145px}.board-column>.mobile-controls button{font-size:17px}}
 /* Shared touch-target floor for interactive controls. */
 .hud button,.game-btn,.game-card button,.runner-hud button{min-width:44px;min-height:44px}
 .name-label input,#save-score{min-height:44px}
 .back{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 @media(max-width:600px){body[data-game=connect] .connect-grid{grid-template-columns:repeat(7,44px);gap:3px;padding:7px}body[data-game=connect] .connect-cell{width:44px;height:44px}}
-@media(max-width:350px){body[data-game=memory] .memory-grid{gap:4px;padding:8px}body[data-game=whack] .whack-grid{gap:7px;padding:7px}body[data-game=connect] .play{padding-inline:0}body[data-game=connect] .gamebox #stage{padding:3px}body[data-game=connect] .connect-grid{grid-template-columns:repeat(7,44px);gap:0;padding:0;transform:none}}
+
+@media(max-width:600px){body[data-ui="game-first"][data-game="connect"] .game-first-stage #stage{padding:0}body[data-ui="game-first"][data-game="connect"] .connect-grid{grid-template-columns:repeat(7,44px);gap:0;padding:0}}
+@media(max-width:350px){
+ body[data-ui="game-first"] :is(.play,.game-shell,.runner-shell){padding-left:6px!important;padding-right:6px!important}body[data-game=memory] .memory-grid{gap:4px;padding:8px}body[data-game=whack] .whack-grid{gap:7px;padding:7px}body[data-game=connect] .play{padding-inline:0}body[data-game=connect] .gamebox #stage{padding:3px}body[data-game=connect] .connect-grid{grid-template-columns:repeat(7,44px);gap:0;padding:0;transform:none}}
 
 /* Mobile UI contract: shared brand geometry, spacing, HUD chrome and controls. */
 :root{--mobile-gutter:12px;--mobile-logo:84px;--mobile-gap:12px;--mobile-control:56px;--mobile-active-ink:#000}
@@ -145,3 +151,122 @@
  body[data-game=maze] .gamebox #stage>canvas{max-height:140px}
 }
 @media(max-width:600px){.panel .instructions{display:block}}
+
+/* Game-first pilot */
+body[data-ui="game-first"]{min-height:100svh;overflow:hidden;background:var(--black,#000);color:var(--white,#fff)}
+body[data-ui="game-first"] :is(.play,.game-shell,.runner-shell){width:min(100%,760px);height:100svh;min-height:0;margin:auto;padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))!important;overflow:hidden}
+body[data-ui="game-first"] .game-first-bar{min-width:0;height:48px;min-height:48px;margin:0;padding:0!important;display:grid;grid-template-columns:48px minmax(0,1fr) auto 48px 48px;gap:6px;align-items:center;border:0;border-bottom:1px solid rgba(15,143,56,.3);background:transparent;box-shadow:none}
+body[data-ui="game-first"] .game-first-bar>*,body[data-ui="game-first"] .game-first-identity{min-width:0}
+body[data-ui="game-first"] .game-first-icon,body[data-ui="game-first"] .theme-toggle{position:static;display:grid;place-items:center;width:48px;height:48px;min-width:48px;min-height:48px;margin:0;padding:0;border:1px solid rgba(15,143,56,.42);border-radius:50%;background:var(--black,#000);color:var(--white,#fff);box-shadow:none;text-decoration:none;cursor:pointer}
+body[data-ui="game-first"] .game-first-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+body[data-ui="game-first"] .theme-toggle{font-size:18px}
+body[data-ui="game-first"] .game-first-identity h1{margin:0;padding:0;color:var(--white,#fff);font:800 21px/1 Inter,Arial,sans-serif;letter-spacing:-.05em;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-ui="game-first"] .game-first-identity span{display:block;margin-top:4px;color:var(--soft,rgba(255,255,255,.68));font:600 10px/1.1 ui-monospace,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-ui="game-first"] .game-first-score{text-align:right;white-space:nowrap}
+body[data-ui="game-first"] .game-first-score small{display:block;color:var(--soft,rgba(255,255,255,.68));font:700 9px/1 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.08em}
+body[data-ui="game-first"] .game-first-score strong{display:block;min-width:0;color:var(--green,#0f8f38);font:800 20px/1 Inter,Arial,sans-serif;letter-spacing:-.04em;animation:none;box-shadow:none}
+body[data-ui="game-first"] .game-first-score strong:before{content:none!important}
+body[data-ui="game-first"] .game-first-utility{width:48px;height:48px;min-width:48px;min-height:48px;padding:4px;border:1px solid rgba(15,143,56,.42);border-radius:0;background:var(--black,#000);color:var(--white,#fff);box-shadow:none;font:800 9px/1 Arial,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+body[data-ui="game-first"] :is(.game-first-icon,.game-first-utility,.theme-toggle):focus-visible{outline:3px solid var(--white,#fff);outline-offset:2px}
+body[data-ui="game-first"] :is(.game-first-icon,.game-first-utility,.theme-toggle):active{transform:scale(.94);background:var(--green,#0f8f38);color:#000}
+body[data-ui="game-first"] #records{display:none}
+body[data-ui="game-first"].records-open #records{position:fixed;z-index:100;display:block;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:620px;max-height:min(55svh,520px);margin:0 auto;padding:14px;overflow:auto;border:1px solid rgba(15,143,56,.55);border-radius:16px;background:rgba(4,10,6,.98);box-shadow:0 -18px 48px rgba(0,0,0,.55)}
+
+/* Shared game screen: compact HUD, dominant stage and mechanic-aware controls. */
+body[data-ui="game-first"] .game-first-shell{display:grid;grid-template-rows:48px minmax(0,1fr) 96px;gap:8px}
+body[data-ui="game-first"] :is(.game-first-bar,.game-first-stage,.game-first-controls,.gamebox){animation:none!important;transform:none!important}
+body[data-ui="game-first"] .game-first-stage{min-width:0;min-height:0;width:100%;height:100%;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:18px;background:radial-gradient(circle at 50% 45%,rgba(15,143,56,.1),transparent 70%),#020503;box-shadow:none;overflow:hidden}
+body[data-ui="game-first"] .game-first-stage #stage{min-width:0;min-height:0;width:100%;height:100%;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+body[data-ui="game-first"] .game-first-stage #stage>canvas{display:block;width:auto;height:auto;max-width:100%;max-height:100%;margin:auto;border:1px solid rgba(15,143,56,.28);border-radius:14px;box-shadow:none;object-fit:contain}
+body[data-ui="game-first"] .game-first-stage #stage:before{inset:8px;border-radius:14px}
+body[data-ui="game-first"] .game-first-controls{min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+body[data-ui="game-first"] .game-first-controls .hint{margin:0;padding:0;border:0;background:transparent!important;box-shadow:none;color:var(--soft,rgba(255,255,255,.68));font:600 11px/1.35 ui-monospace,monospace;letter-spacing:0;text-transform:none}
+body[data-ui="game-first"] .game-first-controls .mobile-controls,body[data-ui="game-first"] .game-first-controls #mobile-controls{position:static!important;left:auto;bottom:auto;transform:none;width:auto;min-width:0;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:4px;border:0;background:transparent;box-shadow:none}
+body[data-ui="game-first"] .game-first-controls .mobile-controls[hidden]{display:none}
+body[data-ui="game-first"] .game-first-records-toggle{min-width:72px;min-height:44px;padding:0 10px;border:1px solid rgba(15,143,56,.42);border-radius:10px;background:var(--black,#000);color:var(--white,#fff);font:800 10px/1 Arial,sans-serif;text-transform:uppercase}
+body[data-ui="game-first"] .game-first-records-toggle[hidden]{display:none}
+body[data-ui="game-first"] .game-first-records-close{position:sticky;z-index:2;top:0;float:right;min-width:72px;min-height:44px;margin:0 0 8px 8px;border:1px solid rgba(15,143,56,.55);border-radius:10px;background:var(--black,#000);color:var(--white,#fff);font-weight:800}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button{width:48px;height:44px;min-width:48px;min-height:44px;max-width:none;margin:0;padding:0;border:1px solid rgba(15,143,56,.42);border-radius:12px;background:var(--black,#000);color:var(--white,#fff);box-shadow:none;font-size:18px}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button:nth-child(1){grid-column:2}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button:nth-child(2){grid-column:1}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button:nth-child(3){grid-column:2}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button:nth-child(4){grid-column:3}
+body[data-ui="game-first"][data-game="pong"] .mobile-controls button:nth-child(1){grid-column:2;grid-row:1}
+body[data-ui="game-first"][data-game="pong"] .mobile-controls button:nth-child(2){grid-column:2;grid-row:2}
+body[data-ui="game-first"]:is([data-game="breakout"],[data-game="dodge"]) .mobile-controls button:nth-child(1){grid-column:1;grid-row:1}
+body[data-ui="game-first"]:is([data-game="breakout"],[data-game="dodge"]) .mobile-controls button:nth-child(2){grid-column:3;grid-row:1}
+body[data-ui="game-first"][data-game="platformer"] .mobile-controls button:nth-child(1){grid-column:1;grid-row:2}
+body[data-ui="game-first"][data-game="platformer"] .mobile-controls button:nth-child(2){grid-column:2;grid-row:1}
+body[data-ui="game-first"][data-game="platformer"] .mobile-controls button:nth-child(3){grid-column:3;grid-row:2}
+body[data-ui="game-first"] .game-first-controls .mobile-controls button:active{background:var(--green,#0f8f38);color:#000;transform:scale(.94)}
+body[data-ui="game-first"] .game-first-stage :is(.memory-grid,.merge-grid,.connect-grid,.tic-grid,.simon-wrap,.rps-wrap,.math-wrap,.whack-grid,.reaction-box){max-width:100%;max-height:100%}
+
+/* Tetris keeps the well and controls in one viewport; utility data becomes an overlay. */
+body[data-ui="game-first"][data-game="tetris"] .game-shell{display:block}
+body[data-ui="game-first"][data-game="tetris"] .game-card:before,body[data-ui="game-first"][data-game="tetris"] .game-card:after{content:none!important;display:none!important}
+body[data-ui="game-first"][data-game="tetris"] .game-card{position:relative;width:100%;height:100%;min-height:0;margin:0;padding:0;display:grid;grid-template-rows:48px minmax(0,1fr);gap:8px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden}
+body[data-ui="game-first"][data-game="tetris"] .game-first-bar{grid-template-columns:48px minmax(0,1fr) auto 48px 48px}
+body[data-ui="game-first"][data-game="tetris"] .line-feedback{min-height:0;margin:4px 0 0;padding:0;border:0;background:transparent;color:var(--arcade-muted,rgba(255,255,255,.68));font:600 9px/1 ui-monospace,monospace;text-transform:uppercase}
+body[data-ui="game-first"][data-game="tetris"] .line-feedback.active{border:0;background:transparent;color:var(--arcade-green,#0f8f38)}
+body[data-ui="game-first"][data-game="tetris"] .game-layout{position:relative;min-width:0;min-height:0;height:100%;display:block}
+body[data-ui="game-first"][data-game="tetris"] .board-column{width:100%;height:100%;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 48px;gap:8px;align-items:stretch}
+body[data-ui="game-first"][data-game="tetris"] .board-wrap{position:relative;width:auto;height:100%;max-width:calc(100% - 84px);min-height:0;aspect-ratio:1/2;margin-left:0;margin-right:auto;border:1px solid rgba(15,143,56,.35);border-radius:14px;background:#020503;box-shadow:none;overflow:hidden}
+body[data-ui="game-first"][data-game="tetris"] #board{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+body[data-ui="game-first"][data-game="tetris"] .board-column>.mobile-controls{position:static;left:auto;bottom:auto;transform:none;width:min(100%,360px);height:48px;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border:0;background:transparent;box-shadow:none}
+body[data-ui="game-first"][data-game="tetris"] .board-column>.mobile-controls button{width:100%;height:48px;min-width:44px;min-height:48px;margin:0;padding:0;border:1px solid rgba(15,143,56,.42);border-radius:10px;background:var(--arcade-black,#000);color:var(--arcade-white,#fff);box-shadow:none;font-size:9px;font-weight:800}
+body[data-ui="game-first"][data-game="tetris"] .game-first-tetris-panel{position:absolute;z-index:4;top:8px;right:0;width:76px;min-width:76px;margin:0;padding:6px;display:grid;grid-template-columns:1fr;gap:5px;border:1px solid rgba(15,143,56,.32);border-radius:12px;background:rgba(2,5,3,.9);box-shadow:none}
+body[data-ui="game-first"][data-game="tetris"] .game-first-tetris-panel{overflow:hidden}
+body[data-ui="game-first"][data-game="tetris"] .game-first-tetris-panel *{min-width:0;max-width:100%}
+body[data-ui="game-first"][data-game="tetris"] .next-piece{width:100%;min-width:0;margin:0;padding:0;display:grid;place-items:center;border:0;overflow:hidden}
+body[data-ui="game-first"][data-game="tetris"] .next-piece .label{margin:0 0 3px;font-size:8px;text-align:center}
+body[data-ui="game-first"][data-game="tetris"] #next{display:block;width:52px!important;height:52px!important;max-width:52px!important;border:0}
+body[data-ui="game-first"][data-game="tetris"] .compact-stats{width:100%;overflow:hidden;display:grid;gap:2px;color:var(--arcade-muted,rgba(255,255,255,.68));font:700 8px/1.2 ui-monospace,monospace;text-transform:uppercase}
+body[data-ui="game-first"][data-game="tetris"] .compact-stats span{display:flex;justify-content:space-between;gap:4px}
+body[data-ui="game-first"][data-game="tetris"] .compact-stats b{color:var(--arcade-green,#0f8f38)}
+body[data-ui="game-first"][data-game="tetris"] .overlay{border-radius:13px}
+
+/* REM Runner keeps its mechanic-specific world while removing dashboard chrome. */
+body[data-ui="game-first"][data-game="rem-runner"] .runner-shell{position:relative;display:grid;grid-template-rows:48px minmax(0,1fr) 96px;gap:8px;background:var(--black,#000)}
+body[data-ui="game-first"][data-game="rem-runner"] .game-first-bar{grid-template-columns:48px minmax(0,1fr) auto 48px 48px 48px}
+body[data-ui="game-first"][data-game="rem-runner"] .game-first-identity h1{font-size:16px}
+body[data-ui="game-first"][data-game="rem-runner"] .game-first-runner-score{color:var(--green,#0f8f38);font:800 12px/1 ui-monospace,monospace;white-space:nowrap}
+body[data-ui="game-first"][data-game="rem-runner"] .game-first-utility{padding:0!important;font-size:8px!important}
+body[data-ui="game-first"][data-game="rem-runner"] .runner-card{position:relative;min-width:0;min-height:0;width:100%;height:100%;margin:0;display:grid;place-items:center;border:0;border-radius:16px;background:#020503;box-shadow:none;overflow:hidden}
+body[data-ui="game-first"][data-game="rem-runner"] .runner-card canvas{display:block;width:100%;height:auto!important;max-width:100%;max-height:100%;aspect-ratio:16/9;object-fit:contain;border:0;background:#020503}
+body[data-ui="game-first"][data-game="rem-runner"] .runner-quality{position:absolute;z-index:3;top:8px;left:8px;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.72);color:var(--green,#0f8f38);font:800 9px/1 ui-monospace,monospace}
+body[data-ui="game-first"][data-game="rem-runner"] .message{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;min-height:0;padding:6px 8px;border:0;border-radius:9px;background:rgba(0,0,0,.72);color:#fff;font:700 10px/1.2 ui-monospace,monospace}
+body[data-ui="game-first"][data-game="rem-runner"] .controls{position:static;left:auto;bottom:auto;transform:none;width:100%;height:96px;margin:0;padding:0;display:grid!important;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,46px);gap:4px;border:0;border-radius:0;background:transparent;box-shadow:none}
+body[data-ui="game-first"][data-game="rem-runner"] .controls button{width:100%;height:46px;min-width:44px;min-height:46px;margin:0;padding:2px;border:1px solid rgba(15,143,56,.42);border-radius:10px;background:var(--black,#000);color:var(--white,#fff);box-shadow:none;font-size:11px}
+body[data-ui="game-first"][data-game="rem-runner"] .runner-shell>.hint{display:none}
+body[data-ui="game-first"][data-game="rem-runner"] .reward-panel:not([hidden]){position:fixed;z-index:100;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:620px;margin:0 auto;padding:14px;border:1px solid rgba(15,143,56,.55);border-radius:16px;background:rgba(4,10,6,.98);box-shadow:0 -18px 48px rgba(0,0,0,.55)}
+
+
+@media(max-width:600px){body[data-ui="game-first"][data-game="connect"] .game-first-stage #stage{padding:0}body[data-ui="game-first"][data-game="connect"] .connect-grid{grid-template-columns:repeat(7,44px);gap:0;padding:0}}
+@media(max-width:350px){
+ body[data-ui="game-first"] :is(.play,.game-shell,.runner-shell){padding-left:6px!important;padding-right:6px!important}
+ body[data-ui="game-first"] .game-first-bar{grid-template-columns:44px minmax(0,1fr) auto 44px 44px;gap:4px}
+ body[data-ui="game-first"] .game-first-icon,body[data-ui="game-first"] .theme-toggle,body[data-ui="game-first"] .game-first-utility{width:44px;height:44px;min-width:44px;min-height:44px}
+ body[data-ui="game-first"] .game-first-identity h1{font-size:18px}
+ body[data-ui="game-first"] .game-first-identity span{font-size:9px}
+ body[data-ui="game-first"] .game-first-controls .hint{font-size:10px}
+ body[data-ui="game-first"][data-game="rem-runner"] .game-first-bar{grid-template-columns:44px minmax(0,1fr) auto 44px 44px 44px;gap:2px}
+ body[data-ui="game-first"][data-game="rem-runner"] .game-first-identity h1{font-size:14px}
+ body[data-ui="game-first"][data-game="rem-runner"] .game-first-identity span{font-size:8px}
+ body[data-ui="game-first"][data-game="rem-runner"] .game-first-identity h1{font-size:16px}
+body[data-ui="game-first"][data-game="rem-runner"] .game-first-runner-score{font-size:9px}
+ body[data-ui="game-first"][data-game="rem-runner"] .game-first-utility{font-size:8px}
+}
+
+@media(max-height:430px) and (min-width:500px){
+ body[data-ui="game-first"] .game-first-shell{grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:48px minmax(0,1fr);gap:6px}
+ body[data-ui="game-first"] .game-first-shell>.game-first-bar{grid-column:1/3;grid-row:1}
+ body[data-ui="game-first"] .game-first-shell>.game-first-stage{grid-column:1;grid-row:2}
+ body[data-ui="game-first"] .game-first-shell>.game-first-controls{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center}
+ body[data-ui="game-first"] .game-first-shell>.game-first-controls .hint{display:none}
+ body[data-ui="game-first"] .game-first-stage #stage>canvas{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important}
+ body[data-ui="game-first"][data-game="rem-runner"] .runner-shell{grid-template-columns:minmax(0,1fr) 188px;grid-template-rows:48px minmax(0,1fr);gap:6px}
+ body[data-ui="game-first"][data-game="rem-runner"] .runner-shell>.game-first-bar{grid-column:1/3;grid-row:1}
+ body[data-ui="game-first"][data-game="rem-runner"] .runner-shell>.runner-card{grid-column:1;grid-row:2}
+ body[data-ui="game-first"][data-game="rem-runner"] .runner-shell>.controls{grid-column:2;grid-row:2;height:100%;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr)}
+}
+@media(prefers-reduced-motion:reduce){body[data-ui="game-first"] *,body[data-ui="game-first"] *:before,body[data-ui="game-first"] *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

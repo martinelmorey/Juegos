@@ -36,8 +36,8 @@ test("Snake renders a dark top-down energy garden with a named board and structu
     });
     assert.equal(report.label, "Serpentario de energía REM");
     assert.ok(report.corners.every(color => luminance(color) < 70), JSON.stringify(report.corners));
-    assert.equal(report.hudBorder, "2px");
-    assert.equal(report.scoreLabel, '"ENERGÍA"');
+    assert.equal(report.hudBorder, "1px");
+    assert.equal(report.scoreLabel, "none");
     assert.ok(luminance(report.hudBackground.match(/\d+/g).map(Number)) < 45, report.hudBackground);
     assert.ok(luminance(report.stageBackground.match(/\d+/g).map(Number)) < 45, report.stageBackground);
   } finally { await browser.close(); await server.close(); }
