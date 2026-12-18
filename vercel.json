@@ -1,39 +1,11 @@
 {
-  "redirects": [
+  "headers": [
     {
-      "source": "/game.html",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/tetris/",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/tetris",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/tetris/:path*",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/rem-runner/",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/rem-runner",
-      "destination": "/",
-      "permanent": false
-    },
-    {
-      "source": "/rem-runner/:path*",
-      "destination": "/",
-      "permanent": false
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
     }
   ]
 }

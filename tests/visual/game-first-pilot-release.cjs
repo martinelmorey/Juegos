@@ -92,9 +92,9 @@ test('pilot stage, HUD and touch controls share short and standard phone viewpor
 
 
 test('terminal state is explicit and Tetris preview never covers the well', async () => {
-  const source = require('node:fs').readFileSync(path.join(root, 'arcade.js'), 'utf8');
+  const source = ['motion','quick','adventure','boards'].map(f=>require('node:fs').readFileSync(path.join(root,'games',f+'.js'),'utf8')).join('\n');
   assert.doesNotMatch(source, /const terminal\s*=\s*\//, 'completion must not parse localized status copy');
-  assert.ok((source.match(/,true\)/g) || []).length >= 10, 'score-producing terminal paths are explicit');
+  assert.ok((source.match(/,\s*true\s*[,)]/g) || []).length >= 10, 'score-producing terminal paths are explicit');
   const server = await startStaticServer(root);
   const browser = await chromium.launch({ headless: true });
   try {

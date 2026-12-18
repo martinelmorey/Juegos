@@ -37,7 +37,7 @@ function startStaticServer(servedRoot = rootDir) {
         response.writeHead(403).end('Forbidden');
         return;
       }
-      const body = await fs.readFile(realFile);
+      const body = requestedPath==='/supabase-config.js' ? 'window.SUPABASE_CONFIG=null;' : await fs.readFile(realFile);
       response.writeHead(200, {
         'cache-control': 'no-store',
         'content-type': mimeTypes[path.extname(filePath)] || 'application/octet-stream',

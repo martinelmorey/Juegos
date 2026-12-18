@@ -2,18 +2,24 @@
   "name": "juegos-visual-audit",
   "scripts": {
     "test:layout": "node tests/visual/assert-layout.cjs",
-    "test:quality": "node --test tests/visual/quality-regressions.cjs tests/visual/tetris-release.cjs tests/visual/cofre-rush-release.cjs tests/visual/mobile-system-release.cjs tests/visual/snake-release.cjs tests/visual/mobile-controls-dock.cjs tests/visual/coming-soon-release.cjs tests/visual/game-first-pilot-release.cjs",
+    "test:quality": "node --test --test-concurrency=1 tests/visual/quality-regressions.cjs tests/visual/tetris-release.cjs tests/visual/cofre-rush-release.cjs tests/visual/mobile-system-release.cjs tests/visual/snake-release.cjs tests/visual/mobile-controls-dock.cjs tests/visual/catalog-release.cjs tests/visual/game-first-pilot-release.cjs tests/visual/remaining-game-first-release.cjs tests/visual/board-game-first-release.cjs tests/visual/direct-game-first-release.cjs",
     "test:design": "node --test tests/design/validate-directions.cjs",
     "test:tetris": "node --test tests/visual/tetris-release.cjs",
     "test:cofre": "node --test tests/visual/cofre-rush-release.cjs",
     "test:mobile": "node --test tests/visual/mobile-system-release.cjs",
     "test:snake": "node --test tests/visual/snake-release.cjs",
     "test:dock": "node --test tests/visual/mobile-controls-dock.cjs",
-    "test:coming-soon": "node --test tests/visual/coming-soon-release.cjs",
-    "test:game-first": "node --test tests/visual/game-first-pilot-release.cjs"
+    "test:catalog": "node --test tests/visual/catalog-release.cjs",
+    "test:game-first": "node --test tests/visual/game-first-pilot-release.cjs",
+    "test:remaining-game-first": "node --test tests/visual/remaining-game-first-release.cjs",
+    "test:boards-game-first": "node --test tests/visual/board-game-first-release.cjs",
+    "test:direct-game-first": "node --test tests/visual/direct-game-first-release.cjs",
+    "test:ranking": "node --test tests/ranking.test.mjs",
+    "test": "npm run test:ranking && npm run test:quality && npm run test:layout && npm run test:design"
   },
   "private": true,
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "playwright": "1.63.0"
   }
 }

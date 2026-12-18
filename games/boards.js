@@ -1,0 +1,426 @@
+window.ArcadeGames ??= {};
+window.ArcadeGames.memory = function ({ stage, set }) {
+  let clean = () => {};
+  stage.innerHTML = "";
+  let icons = ["✦", "◆", "●", "▲", "✚", "☼", "♥", "✿"],
+    deck = [...icons, ...icons].sort(() => Math.random() - 0.5),
+    open = [],
+    done = [],
+    turns = 0,
+    lock = false,
+    timer;
+  const grid = document.createElement("div");
+  grid.className = "memory-grid";
+  grid.setAttribute("role", "grid");
+  grid.dataset.phase = "choose";
+  stage.append(grid);
+  set(0, "Elegí una carta");
+  clean = () => clearTimeout(timer);
+  function syncCard(i, state) {
+    const b = grid.children[i];
+    b.dataset.state = state;
+    b.setAttribute(
+      "aria-label",
+      state === "hidden"
+        ? `Carta ${i + 1}, oculta`
+        : `Carta ${i + 1}, ${deck[i]}${state === "matched" ? ", pareja encontrada" : ""}`,
+    );
+  }
+  deck.forEach((v, i) => {
+    let b = document.createElement("button");
+    b.type = "button";
+    b.className = "memory-card";
+    b.textContent = v;
+    b.onclick = () => {
+      if (lock || open.includes(i) || done.includes(i)) return;
+      b.classList.add("open");
+      syncCard(i, "selected");
+      open.push(i);
+      if (open.length === 1) {
+        grid.dataset.phase = "pair";
+        set(turns, "Elegí otra carta");
+        return;
+      }
+      turns++;
+      lock = true;
+      grid.dataset.phase = "checking";
+      set(turns, "Comparando…");
+      timer = setTimeout(() => {
+        if (deck[open[0]] === deck[open[1]]) {
+          open.forEach((n) => {
+            grid.children[n].classList.remove("open");
+            grid.children[n].classList.add("done");
+            done.push(n);
+            syncCard(n, "matched");
+          });
+          set(turns, "¡Pareja encontrada!");
+          if (done.length === 16) {
+            grid.dataset.phase = "complete";
+            set(turns, "¡Memoria completa!", true);
+          }
+        } else {
+          open.forEach((n) => {
+            grid.children[n].classList.remove("open");
+            syncCard(n, "hidden");
+          });
+          set(turns, "No coinciden · probá otra vez");
+        }
+        open = [];
+        lock = false;
+        if (done.length < 16) grid.dataset.phase = "choose";
+      }, 550);
+    };
+    grid.append(b);
+    syncCard(i, "hidden");
+  });
+  return clean;
+};
+window.ArcadeGames.merge = function ({ stage, set }) {
+  let clean = () => {};
+  stage.innerHTML = "";
+  let a = Array(16).fill(0),
+    pts = 0,
+    live = true,
+    startPoint = null,
+    grid = document.createElement("div");
+  grid.className = "merge-grid";
+  grid.dataset.phase = "playing";
+  grid.setAttribute("role", "grid");
+  stage.append(grid);
+  function add() {
+    let empty = a.map((v, i) => (v ? null : i)).filter((v) => v !== null);
+    if (empty.length)
+      a[empty[Math.floor(Math.random() * empty.length)]] =
+        Math.random() < 0.9 ? 2 : 4;
+  }
+  function canMove() {
+    if (a.includes(0)) return true;
+    for (let y = 0; y < 4; y++)
+      for (let x = 0; x < 4; x++) {
+        const i = y * 4 + x;
+        if (x < 3 && a[i] === a[i + 1]) return true;
+        if (y < 3 && a[i] === a[i + 4]) return true;
+      }
+    return false;
+  }
+  add();
+  add();
+  function draw(message = "Uní las fichas") {
+    grid.innerHTML = "";
+    a.forEach((v, i) => {
+      let d = document.createElement("div");
+      d.className = "tile";
+      d.dataset.v = v;
+      d.setAttribute("role", "gridcell");
+      d.setAttribute("aria-label", v ? `Ficha ${v}` : "Casilla vacía");
+      d.textContent = v || "";
+      grid.append(d);
+    });
+    set(pts, message);
+  }
+  function turn(dir, input = "keyboard") {
+    if (!live) return false;
+    let changed = false;
+    const beforeBoard = a.join();
+    for (let y = 0; y < 4; y++) {
+      let line =
+        dir === "left" || dir === "right"
+          ? a.slice(y * 4, y * 4 + 4)
+          : [a[y], a[y + 4], a[y + 8], a[y + 12]];
+      if (dir === "right" || dir === "down") line.reverse();
+      let vals = line.filter(Boolean),
+        out = [];
+      for (let i = 0; i < vals.length; i++) {
+        if (vals[i] === vals[i + 1]) {
+          let n = vals[i] * 2;
+          out.push(n);
+          pts += n;
+          i++;
+        } else out.push(vals[i]);
+      }
+      while (out.length < 4) out.push(0);
+      if (dir === "right" || dir === "down") out.reverse();
+      if (dir === "left" || dir === "right") a.splice(y * 4, 4, ...out);
+      else [0, 1, 2, 3].forEach((i) => (a[y + i * 4] = out[i]));
+    }
+    changed = beforeBoard !== a.join();
+    grid.dataset.lastInput = input;
+    if (changed) {
+      add();
+      draw("Movimiento " + dir);
+      if (a.includes(2048)) {
+        live = false;
+        grid.dataset.phase = "complete";
+        set(pts, "¡Llegaste a 2048!", true);
+      } else if (!canMove()) {
+        live = false;
+        grid.dataset.phase = "complete";
+        set(pts, "Sin movimientos · reiniciá", true);
+      }
+    } else if (!canMove()) {
+      live = false;
+      grid.dataset.phase = "complete";
+      set(pts, "Sin movimientos · reiniciá", true);
+    }
+    return changed;
+  }
+  let kd = (e) => {
+    let m = {
+      ArrowLeft: "left",
+      a: "left",
+      ArrowRight: "right",
+      d: "right",
+      ArrowUp: "up",
+      w: "up",
+      ArrowDown: "down",
+      s: "down",
+    }[e.key];
+    if (m) {
+      e.preventDefault();
+      turn(m);
+    }
+  };
+  const point = (e) => ({ x: e.clientX, y: e.clientY });
+  const down = (e) => {
+    startPoint = point(e);
+    grid.setPointerCapture?.(e.pointerId);
+  };
+  const up = (e) => {
+    if (!startPoint) return;
+    const end = point(e),
+      dx = end.x - startPoint.x,
+      dy = end.y - startPoint.y;
+    startPoint = null;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    turn(
+      Math.abs(dx) > Math.abs(dy)
+        ? dx > 0
+          ? "right"
+          : "left"
+        : dy > 0
+          ? "down"
+          : "up",
+      "swipe",
+    );
+  };
+  document.addEventListener("keydown", kd);
+  grid.addEventListener("pointerdown", down);
+  grid.addEventListener("pointerup", up);
+  grid.addEventListener("pointercancel", () => (startPoint = null));
+  clean = () => document.removeEventListener("keydown", kd);
+  draw();
+  return clean;
+};
+window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
+  let clean = () => {};
+  stage.innerHTML = "";
+  let board = Array(9).fill(0),
+    over = false,
+    pending,
+    turn = 1,
+    winning = [];
+  let grid = document.createElement("div");
+  grid.className = "tic-grid";
+  grid.setAttribute("role", "grid");
+  stage.append(grid);
+  set("VOS", "Turno X");
+  function draw() {
+    grid.innerHTML = "";
+    grid.dataset.player = over ? "done" : turn === 1 ? "x" : "cpu";
+    board.forEach((v, i) => {
+      let b = document.createElement("button");
+      b.type = "button";
+      b.className =
+        "tic-cell " +
+        (v === 1 ? "p1" : v === 2 ? "p2" : "") +
+        (winning.includes(i) ? " winner" : "");
+      b.textContent = v === 1 ? "×" : v === 2 ? "○" : "";
+      b.setAttribute(
+        "aria-label",
+        `Casilla ${i + 1}, ${v === 1 ? "X" : v === 2 ? "O" : "vacía"}`,
+      );
+      b.disabled = over || turn !== 1 || Boolean(v);
+      b.onclick = () => play(i);
+      grid.append(b);
+    });
+  }
+  function end(p) {
+    over = true;
+    winning = p ? ticWinningLine(board, p) || [] : [];
+    set(
+      "FIN",
+      p === 1
+        ? "¡Ganaste! · línea de X"
+        : p === 2
+          ? "La CPU gana · línea de O"
+          : "Empate · tablero completo",
+      true,
+      p === 1 ? 3 : p === 2 ? 0 : 1,
+    );
+    draw();
+  }
+  function findWin(p) {
+    for (let i = 0; i < 9; i++) {
+      if (!board[i]) {
+        board[i] = p;
+        let win = ticWinningLine(board, p);
+        board[i] = 0;
+        if (win) return i;
+      }
+    }
+    return -1;
+  }
+  function cpu() {
+    if (over) return;
+    let empty = board.map((v, i) => (v ? null : i)).filter((v) => v !== null);
+    let i = findWin(2);
+    if (i < 0) i = findWin(1);
+    if (i < 0) i = empty[Math.floor(Math.random() * empty.length)];
+    board[i] = 2;
+    after(2);
+  }
+  function after(p) {
+    const line = ticWinningLine(board, p);
+    if (line) {
+      winning = line;
+      end(p);
+    } else if (!board.includes(0)) end(0);
+    else if (p === 1) {
+      turn = 2;
+      set("CPU", "CPU pensando…");
+      draw();
+    } else {
+      turn = 1;
+      set("VOS", "Turno X");
+      draw();
+    }
+  }
+  function play(i) {
+    if (over || turn !== 1 || board[i]) return;
+    board[i] = 1;
+    after(1);
+    if (!over) pending = setTimeout(cpu, 300);
+  }
+  clean = () => clearTimeout(pending);
+  draw();
+  return clean;
+};
+window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
+  let clean = () => {};
+  stage.innerHTML = "";
+  let a = Array(42).fill(0),
+    turn = 1,
+    over = false,
+    pending,
+    winning = [];
+  const wrap = document.createElement("div");
+  wrap.className = "connect-wrap";
+  const drops = document.createElement("div");
+  drops.className = "connect-drops";
+  const g = document.createElement("div");
+  g.className = "connect-grid";
+  g.setAttribute("role", "grid");
+  wrap.append(drops, g);
+  stage.append(wrap);
+  set("VOS", "Turno verde");
+  function place(col, p) {
+    for (let y = 5; y >= 0; y--) {
+      let i = y * 7 + col;
+      if (!a[i]) {
+        a[i] = p;
+        return true;
+      }
+    }
+    return false;
+  }
+  function available() {
+    return [0, 1, 2, 3, 4, 5, 6].filter((col) => !a[col]);
+  }
+  function draw() {
+    drops.innerHTML = "";
+    for (let col = 0; col < 7; col++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "connect-drop";
+      b.textContent = "↓";
+      b.setAttribute("aria-label", `Soltar ficha en columna ${col + 1}`);
+      b.disabled = over || turn !== 1 || a[col] !== 0;
+      b.onclick = () => go(col);
+      drops.append(b);
+    }
+    g.innerHTML = "";
+    g.dataset.player = over ? "done" : turn === 1 ? "green" : "cpu";
+    a.forEach((v, i) => {
+      let cell = document.createElement("div");
+      cell.className =
+        "connect-cell " +
+        (v === 1 ? "p1" : v === 2 ? "p2" : "") +
+        (winning.includes(i) ? " winner" : "");
+      cell.setAttribute("role", "gridcell");
+      cell.setAttribute(
+        "aria-label",
+        v === 1 ? "Ficha verde" : v === 2 ? "Ficha coral" : "Casilla vacía",
+      );
+      g.append(cell);
+    });
+  }
+  function go(col) {
+    if (over || turn !== 1 || !place(col, 1)) return;
+    after(1);
+    if (!over)
+      pending = setTimeout(() => {
+        const options = available();
+        if (!options.length) {
+          over = true;
+          set("FIN", "Empate · tablero completo", true, 1);
+          draw();
+          return;
+        }
+        // Take a win before blocking a threat. Otherwise vary the opening.
+        function tactical(player) {
+          return options.find((col) => {
+            let i = 35 + col;
+            while (a[i]) i -= 7;
+            a[i] = player;
+            const line = connectWinningLine(a, player);
+            a[i] = 0;
+            return !!line;
+          });
+        }
+        place(
+          tactical(2) ??
+            tactical(1) ??
+            options[Math.floor(Math.random() * options.length)],
+          2,
+        );
+        after(2);
+      }, 350);
+  }
+  function after(p) {
+    winning = connectWinningLine(a, p) || [];
+    if (winning.length) {
+      over = true;
+      set(
+        "FIN",
+        p === 1
+          ? "¡Ganaste! · cuatro verdes en línea"
+          : "La CPU conectó 4 · revancha disponible",
+        true,
+        p === 1 ? 3 : 0,
+      );
+    } else if (!available().length) {
+      over = true;
+      set("FIN", "Empate · tablero completo", true, 1);
+    } else {
+      turn = p === 1 ? 2 : 1;
+      set(
+        turn === 1 ? "VOS" : "CPU",
+        turn === 1 ? "Turno verde" : "CPU pensando…",
+      );
+    }
+    draw();
+  }
+  clean = () => clearTimeout(pending);
+  draw();
+  return clean;
+};
