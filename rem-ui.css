@@ -1,0 +1,731 @@
+/* REM: a shared shell and a fixed-contrast playing surface in both themes. */
+:root {
+  --rem-bg: #050806;
+  --rem-ink: #fff;
+  --rem-dim: #a8bfb0;
+  --rem-panel: #101b14;
+  --rem-line: #314b3b;
+  --rem-green: #53f58c;
+  --rem-accent: var(--rem-green);
+  --rem-field: #07100b;
+  --rem-key: #14251b;
+  --rem-font: system-ui, -apple-system, sans-serif;
+  --rem-radius: 14px;
+}
+:root[data-theme="light"] {
+  --rem-bg: #f6fff9;
+  --rem-ink: #06150b;
+  --rem-dim: #385443;
+  --rem-panel: #e1f4e7;
+  --rem-line: #8ab399;
+  --rem-accent: #00682e;
+}
+body[data-ui] {
+  background: var(--rem-bg);
+  color: var(--rem-ink);
+  font-family: var(--rem-font);
+  -webkit-tap-highlight-color: transparent;
+}
+body[data-ui] .game-first-bar {
+  background: var(--rem-bg);
+  border-bottom: 1px solid var(--rem-line);
+}
+body[data-ui]
+  .game-first-bar
+  :is(.game-first-icon, .theme-toggle, .game-first-utility) {
+  border: 1px solid var(--rem-line);
+  border-radius: var(--rem-radius);
+  background: var(--rem-panel);
+  color: var(--rem-ink);
+  box-shadow: none;
+  touch-action: manipulation;
+}
+body[data-ui] .game-first-bar .game-first-identity h1 {
+  font-family: var(--rem-font);
+  color: var(--rem-ink);
+  letter-spacing: -0.04em;
+  text-shadow: none;
+}
+body[data-ui] .game-first-bar .game-first-identity :is(span, #line-feedback) {
+  color: var(--rem-dim);
+  font: 600 11px/1.2 var(--rem-font);
+  text-transform: none;
+  letter-spacing: 0;
+}
+body[data-ui] .game-first-score small {
+  color: var(--rem-dim);
+}
+body[data-ui] .game-first-bar :is(#score, .game-first-runner-score) {
+  color: var(--rem-accent);
+  font-family: var(--rem-font);
+  font-variant-numeric: tabular-nums;
+}
+body[data-ui] .game-first-shell::before,
+body[data-ui] #stage::before,
+body[data-ui] #stage::after {
+  content: none !important;
+}
+body[data-ui] .game-first-stage #stage,
+body[data-ui][data-game] .runner-card,
+body[data-ui][data-game] .game-first-stage {
+  background:
+    radial-gradient(ellipse at 50% 50%, #10352180, transparent 74%),
+    radial-gradient(#24523865 1px, transparent 1px) 0 0/18px 18px,
+    var(--rem-field);
+  box-shadow: inset 0 0 0 1px #25422f;
+  border-radius: 18px;
+  color: #fff;
+}
+body[data-ui][data-game="maze"] #stage {
+  background: #000;
+}
+body[data-ui] .game-first-controls .hint {
+  font: 550 13px/1.3 var(--rem-font);
+  color: var(--rem-dim);
+  text-align: left;
+  text-wrap: balance;
+}
+body[data-ui] .game-first-controls:has(.mobile-controls[hidden]) .hint {
+  text-align: center;
+}
+body[data-ui] .game-first-controls:has(.mobile-controls[hidden]) {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+body[data-ui].game-over .game-first-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+body[data-ui].game-over .game-first-controls #mobile-controls,
+body[data-ui].game-over .game-first-controls .hint {
+  display: none !important;
+}
+body[data-ui] :is(button, a, input):focus-visible {
+  outline: 3px solid var(--rem-accent);
+  outline-offset: 2px;
+}
+body[data-ui] button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Thumb controls use the same glyphs in each game, including multi-touch. */
+body[data-ui][data-game]
+  :is(.game-first-controls, .board-column, .runner-shell)
+  :is(.mobile-controls, .controls)
+  button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: var(--rem-panel);
+  color: var(--rem-ink);
+  border: 1px solid var(--rem-line);
+  border-radius: var(--rem-radius);
+  box-shadow: inset 0 -3px 0 #0002;
+  font: 750 12px/1 var(--rem-font);
+  letter-spacing: 0;
+  touch-action: manipulation;
+  transition:
+    background 0.09s,
+    transform 0.09s;
+}
+body[data-ui] .rem-symbol {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+body[data-ui][data-game] .game-first-bar .game-first-utility {
+  display: grid;
+  place-items: center;
+  font-size: 0 !important;
+  gap: 0;
+  padding: 0;
+  position: relative;
+}
+body[data-ui] .game-first-utility .rem-symbol {
+  position: absolute;
+  width: 21px;
+  height: 21px;
+}
+body[data-ui][data-game] .game-first-controls #mobile-controls button {
+  width: 100%;
+  min-width: 44px;
+}
+body[data-ui][data-game] .game-first-controls #mobile-controls {
+  grid-template-columns: repeat(3, clamp(48px, 14vw, 62px));
+  gap: 6px;
+}
+body[data-ui][data-game="pong"] .game-first-controls #mobile-controls {
+  grid-template-columns: clamp(74px, 23vw, 106px) !important;
+}
+body[data-ui][data-game]
+  .board-column
+  .mobile-controls
+  button[data-action="drop"],
+body[data-ui][data-game] .runner-shell .controls button[data-key="KeyX"],
+body[data-ui]
+  :is(#start-button, #save-score, #records-toggle, .simon-start, #save-runner) {
+  background: var(--rem-green);
+  color: #031407;
+  border: 1px solid var(--rem-green);
+  border-radius: var(--rem-radius);
+  box-shadow: none;
+  font: 800 14px/1.1 var(--rem-font);
+  text-transform: none;
+  min-height: 44px;
+}
+body[data-ui] #records-toggle {
+  min-width: min(155px, 90%);
+}
+body[data-ui]
+  :is(.game-first-bar, .mobile-controls, .controls)
+  :is(button, a):active,
+body[data-ui] button.rem-held {
+  background: var(--rem-green) !important;
+  color: #021306 !important;
+  transform: scale(0.94) !important;
+}
+body[data-ui].records-open #records {
+  background: var(--rem-bg);
+  border-color: var(--rem-line);
+  color: var(--rem-ink);
+  font-family: var(--rem-font);
+  max-height: 75svh;
+}
+body[data-ui] #records :is(input, #records-close) {
+  background: var(--rem-panel);
+  border: 1px solid var(--rem-line);
+  color: var(--rem-ink);
+  border-radius: 12px;
+  min-height: 44px;
+  font-size: 16px;
+}
+body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
+  color: var(--rem-ink);
+}
+/* Board states: symbols, rings and numbers carry meaning without hue. */
+#stage
+  :is(
+    .memory-grid,
+    .tic-grid,
+    .whack-grid,
+    .merge-grid,
+    .connect-grid,
+    .simon-grid,
+    .rps-wrap,
+    .math-wrap
+  ) {
+  background: #0c1911;
+  border: 0;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px #295039,
+    0 12px 32px #0004;
+  animation: none !important;
+}
+#stage
+  :is(
+    .tic-cell,
+    .memory-card,
+    .tile,
+    .simon-pad,
+    .rps-choice,
+    .math-option,
+    .hole,
+    .connect-drop
+  ) {
+  background: var(--rem-key) !important;
+  border: 1px solid #385e45;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  color: #fff !important;
+  text-shadow: none;
+  font-family: var(--rem-font);
+}
+#stage .memory-card[data-state="hidden"] {
+  position: relative;
+  color: transparent !important;
+  background: linear-gradient(135deg, #143d24, #0e2819) !important;
+}
+#stage .memory-card::before {
+  content: none;
+}
+#stage .memory-card[data-state="hidden"]::before {
+  content: "✦";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #60ea92;
+}
+#stage .memory-card.open,
+#stage .tile[data-v="2"] {
+  background: #fff !important;
+  color: #092313 !important;
+}
+#stage .memory-card.done,
+#stage .tile[data-v="4"] {
+  background: #a3fac0 !important;
+  color: #082513 !important;
+}
+#stage .tile:not([data-v="0"]):not([data-v="2"]):not([data-v="4"]) {
+  background: var(--rem-green) !important;
+  color: #07140b !important;
+}
+#stage
+  .merge-grid
+  .tile:is([data-v="16"], [data-v="64"], [data-v="256"], [data-v="1024"]) {
+  background: #096332 !important;
+  color: white !important;
+}
+#stage
+  .merge-grid
+  .tile:is([data-v="32"], [data-v="128"], [data-v="512"], [data-v="2048"]) {
+  background: #103c21 !important;
+  color: var(--rem-green) !important;
+  border-color: var(--rem-green);
+}
+#stage .tic-cell {
+  opacity: 1;
+}
+#stage .tic-cell.p1 {
+  color: var(--rem-green) !important;
+}
+#stage .connect-cell {
+  background: #030805;
+  border: 4px solid #163620;
+  box-shadow: none;
+  border-radius: 50%;
+}
+#stage .connect-cell.p1 {
+  background: var(--rem-green);
+}
+#stage .connect-cell.p2 {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 5px #fff,
+    inset 0 0 0 8px #14251b;
+}
+#stage .connect-drop {
+  color: var(--rem-green) !important;
+}
+#stage :is(.tic-cell, .connect-cell).winner {
+  outline: 3px dashed #fff;
+  outline-offset: -4px;
+  border-color: #082510;
+  filter: none;
+}
+#stage .simon-pad {
+  font: 800 clamp(22px, 8vw, 50px) var(--rem-font);
+  opacity: 1;
+  filter: none;
+}
+#stage .simon-pad:nth-child(2),
+#stage .simon-pad:nth-child(3) {
+  background: #224832 !important;
+}
+#stage .hole:not(.active) {
+  color: transparent !important;
+  background: radial-gradient(circle, #030805 46%, #12291b 48%) !important;
+}
+#stage .hole.active,
+#stage .simon-pad.active,
+#stage button:not(:disabled):active {
+  background: var(--rem-green) !important;
+  color: #031407 !important;
+  box-shadow: 0 0 24px #53f58c55 !important;
+  transform: scale(0.96);
+}
+#stage :is(.rps-wrap, .math-wrap) {
+  padding: 12px;
+  max-width: calc(100% - 12px);
+}
+#stage :is(.rps-score, .rps-result, .math-progress, .simon-phase) {
+  color: #fff;
+  background: none;
+  text-shadow: none;
+  font-family: var(--rem-font);
+}
+#stage :is(.math-question, .rps-cpu) {
+  background: #153721;
+  border: 1px solid #38734a;
+  color: var(--rem-green);
+  border-radius: 14px;
+  box-shadow: none;
+  font-family: var(--rem-font);
+}
+#stage .rps-choice {
+  font-size: clamp(11px, 3vw, 16px);
+  padding: 0;
+  min-width: 0;
+}
+#stage .math-option[data-state="wrong"] {
+  text-decoration: line-through;
+  opacity: 0.52;
+}
+#stage .reaction-box {
+  border: 2px solid #385e45;
+  box-shadow: none;
+  border-radius: 20px;
+  font-family: var(--rem-font);
+  text-shadow: none;
+}
+#stage .reaction-box.state-go {
+  background: var(--rem-green);
+  color: #031407;
+}
+#stage .reaction-box.state-waiting {
+  background: #12251a;
+  color: white;
+}
+#stage .reaction-box.state-result {
+  background: white;
+  color: #07622b;
+}
+@media (min-height: 431px) {
+  body[data-ui] .game-first-shell:has(#mobile-controls[hidden]) {
+    grid-template-rows: 48px minmax(0, 1fr) 54px;
+  }
+  body[data-ui] #stage .simon-wrap {
+    max-width: min(500px, calc(100svh - 260px));
+  }
+}
+@media (max-width: 360px) {
+  body[data-ui] .game-first-bar .game-first-identity span {
+    font-size: 10px;
+  }
+  body[data-ui] .game-first-controls .hint {
+    font-size: 12px;
+  }
+  body[data-ui] .game-first-bar .game-first-score strong {
+    font-size: 16px;
+  }
+}
+/* Keep all HUD actions on a single row, including compact phones. */
+body[data-ui][data-game] .game-first-shell > header.game-first-bar {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto 44px 44px;
+  grid-template-rows: 48px;
+  margin: 0;
+  gap: 5px;
+}
+body[data-ui][data-game] .game-first-shell > header .game-first-identity h1 {
+  font-size: clamp(15px, 4.7vw, 21px);
+}
+body[data-ui][data-game] .game-first-bar :is(button, .game-first-back) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+}
+body[data-ui][data-game] .game-first-bar #status {
+  font-size: 12px;
+}
+body[data-ui][data-game]
+  .game-first-bar
+  :is(#restart, #pause, #mute, #pause-button, #theme-toggle) {
+  background: var(--rem-panel);
+  border: 1px solid var(--rem-line);
+  border-radius: var(--rem-radius);
+  padding: 0;
+  box-shadow: none;
+  color: var(--rem-ink);
+  font-size: 0;
+}
+body[data-ui] #theme-toggle::before {
+  content: none;
+}
+body[data-ui]
+  .game-first-controls
+  #mobile-controls:has(button:nth-child(4))
+  button:not(:first-child) {
+  grid-row: 2;
+}
+body[data-ui]
+  .game-first-controls
+  #mobile-controls:has(button:nth-child(4))
+  button:first-child {
+  grid-row: 1;
+}
+#stage .rps-result {
+  border: 1px solid #30503c;
+  animation: none;
+}
+#stage .memory-card {
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#stage .memory-card[data-state="hidden"]::before {
+  content: "";
+  position: static;
+  border: 2px solid var(--rem-green);
+  width: 13px;
+  height: 13px;
+  transform: rotate(45deg);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 0 0 3px #12301d,
+    inset 0 0 0 9px #53f58c;
+}
+#stage .hole.active {
+  display: grid;
+  place-items: center;
+  font-size: 0;
+}
+#stage .hole.active::before {
+  content: "";
+  display: block;
+  width: 28%;
+  aspect-ratio: 1;
+  background: #081d0e;
+  box-shadow: 0 0 0 4px #fff;
+  border-radius: 4px;
+}
+#stage .simon-wrap {
+  gap: 8px;
+  justify-items: center;
+}
+#stage .simon-grid {
+  width: min(100%, calc(100svh - 298px));
+  padding: 8px;
+  gap: 8px;
+}
+#stage .simon-pad {
+  min-height: 44px;
+  min-width: 44px;
+}
+#stage .simon-start {
+  margin: 0;
+  padding: 0 22px;
+}
+@media (max-height: 430px) and (min-width: 500px) {
+  body[data-ui][data-game] .game-first-controls #mobile-controls {
+    grid-template-columns: repeat(3, 54px);
+  }
+  body[data-ui][data-game] .game-first-controls #mobile-controls button {
+    height: 44px;
+    min-height: 44px;
+  }
+  body[data-ui] .game-first-shell:has(#mobile-controls[hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-ui]:not(.game-over)
+    .game-first-controls:has(#mobile-controls[hidden]) {
+    display: none;
+  }
+  body[data-ui].game-over .game-first-controls:has(#mobile-controls[hidden]) {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 4;
+  }
+  body[data-ui].game-over .game-first-controls #records-toggle {
+    min-width: 80px;
+  }
+  #stage .memory-grid,
+  #stage .tic-grid,
+  #stage .whack-grid {
+    --count: 3;
+    --side: min(90px, calc((100svh - 122px) / var(--count)));
+    grid-template-columns: repeat(var(--count), var(--side));
+    gap: 6px;
+    padding: 6px;
+  }
+  #stage .memory-grid {
+    --count: 4;
+  }
+  #stage :is(.tic-cell, .memory-card, .hole) {
+    width: var(--side);
+    height: var(--side);
+    min-height: 44px;
+  }
+  #stage .connect-wrap {
+    --disc: clamp(30px, calc((100svh - 144px) / 6), 45px);
+    display: grid;
+    gap: 4px;
+    width: 336px;
+  }
+  #stage :is(.connect-grid, .connect-drops) {
+    display: grid;
+    grid-template-columns: repeat(7, 48px);
+    justify-items: center;
+    gap: 0;
+    padding: 0;
+  }
+  #stage .connect-drop {
+    width: 46px;
+    height: 44px;
+    min-height: 44px;
+    font-size: 22px;
+  }
+  #stage .connect-cell {
+    width: var(--disc);
+    height: var(--disc);
+    border-width: 2px;
+  }
+  #stage .rps-wrap,
+  #stage .math-wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 380px;
+    gap: 6px;
+    padding: 8px;
+  }
+  #stage .rps-choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #stage :is(.rps-cpu, .rps-result, .math-question) {
+    min-height: 34px;
+    padding: 6px;
+    display: grid;
+    place-items: center;
+  }
+  #stage .math-question {
+    font-size: 28px;
+  }
+  #stage :is(.rps-choice, .math-option) {
+    min-height: 50px;
+    font-size: 16px;
+  }
+  #stage .simon-wrap {
+    width: 380px;
+    grid-template-columns: 1fr 168px;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+  }
+  #stage .simon-grid {
+    width: min(100%, calc(100svh - 104px));
+    grid-area: 1/1/3/2;
+  }
+  #stage .simon-pad {
+    min-height: 44px;
+    font-size: 25px;
+  }
+  #stage .simon-phase {
+    align-self: end;
+  }
+  #stage .simon-start {
+    align-self: start;
+  }
+  #stage .reaction-box {
+    min-height: 0;
+    height: calc(100svh - 110px);
+    width: 65%;
+  }
+  body[data-ui][data-game="tetris"] .board-wrap #overlay-title {
+    font-size: 16px;
+  }
+  body[data-ui][data-game="tetris"] .board-wrap #overlay-copy {
+    font-size: 10px;
+  }
+  body[data-ui][data-game="tetris"] .board-wrap .overlay {
+    padding: 4px;
+    gap: 4px;
+  }
+  body[data-ui][data-game="tetris"] .board-wrap .overlay button {
+    min-width: 0;
+    padding: 4px;
+    font-size: 12px;
+  }
+}
+/* Limit color transitions to avoid a low-contrast frame when switching themes. */
+body[data-ui] .game-first-bar button,
+body[data-ui] :is(.controls, .mobile-controls) button {
+  transition: transform 0.09s !important;
+}
+body[data-ui] .game-first-bar .rem-symbol {
+  width: 21px;
+  height: 21px;
+}
+body[data-ui][data-game]
+  .game-first-bar
+  :is(#restart, #theme-toggle, #pause, #pause-button, #mute):active {
+  background: var(--rem-green);
+  color: #041209;
+}
+body[data-ui][data-game] .runner-shell .controls button[data-key="ArrowUp"] {
+  background: var(--rem-green);
+  color: #041209;
+}
+body[data-ui] #stage .hole.active::before {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+body[data-ui] #stage .hole.active {
+  position: relative;
+}
+body[data-ui] #stage .memory-card {
+  font-weight: 850;
+}
+body[data-ui] .game-first-stage #stage button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+}
+@media (min-height: 431px) {
+  body[data-ui][data-game] .runner-shell .controls {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  body[data-ui] .runner-shell [data-key="ArrowLeft"] {
+    grid-area: 2/1;
+  }
+  body[data-ui] .runner-shell [data-key="ArrowRight"] {
+    grid-area: 2/2;
+  }
+  body[data-ui] .runner-shell [data-key="ArrowUp"] {
+    grid-area: 1/3;
+  }
+  body[data-ui] .runner-shell [data-key="Shift"] {
+    grid-area: 1/1;
+  }
+  body[data-ui] .runner-shell [data-key="KeyZ"] {
+    grid-area: 1/2;
+  }
+  body[data-ui] .runner-shell [data-key="KeyX"] {
+    grid-area: 2/3;
+  }
+}
+@media (max-height: 430px) and (min-width: 500px) {
+  body[data-ui][data-game="tetris"] .board-column .board-wrap {
+    margin-inline: auto;
+  }
+  body[data-ui][data-game="tetris"] .board-column .mobile-controls button {
+    min-height: 44px;
+    height: 46px;
+  }
+  body[data-ui][data-game="rem-runner"] .runner-shell .controls button {
+    height: 100%;
+    min-height: 44px;
+  }
+  body[data-ui]
+    .game-first-shell:has(#mobile-controls[hidden])
+    .game-first-bar {
+    grid-column: 1/-1;
+  }
+  body[data-ui].game-over .game-first-shell:has(#mobile-controls[hidden]) {
+    grid-template-columns: minmax(0, 1fr) 100px;
+  }
+  body[data-ui].game-over .game-first-controls:has(#mobile-controls[hidden]) {
+    position: static;
+  }
+}
+body[data-ui][data-game="tetris"] .game-first-tetris-panel :is(.label,.compact-stats b) {
+  color: var(--rem-green);
+}
+body[data-ui][data-game="tetris"] .game-first-tetris-panel .compact-stats {
+  font-size: 10px;
+  color: white;
+}

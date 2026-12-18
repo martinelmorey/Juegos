@@ -120,6 +120,7 @@ window.ArcadeGames.simon = function ({ stage, set }) {
     let b = document.createElement("button");
     b.type = "button";
     b.className = "simon-pad";
+    b.textContent = String(i + 1);
     b.setAttribute("aria-label", "Pulso " + (i + 1));
     b.onclick = () => tap(i);
     pads.append(b);

@@ -75,3 +75,68 @@ test("finished score survives HUD changes, saves offline and resets for a new ru
     await s.close();
   }
 });
+test("mobile actions stay visible and touch-sized on short screens in both orientations", async () => {
+  const browser = await chromium.launch();
+  const server = await startStaticServer();
+  try {
+    const p = await browser.newPage({
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    for (const [width, height] of [
+      [320, 568],
+      [568, 320],
+      [667, 375],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (const route of routes.slice(1)) {
+        await p.goto(server.baseURL + route.path);
+        const errors = await p.evaluate(() => {
+          const bar = document
+            .querySelector(".game-first-bar")
+            .getBoundingClientRect();
+          const issues = [];
+          for (const node of document.querySelectorAll(
+            ".game-first-bar a,.game-first-bar button,#stage button,.controls button,.mobile-controls button",
+          )) {
+            if (node.hidden || node.closest("[hidden]")) continue;
+            const r = node.getBoundingClientRect(),
+              parent = node.closest(".game-first-bar")
+                ? bar
+                : node.closest("#stage")?.getBoundingClientRect() || {
+                    top: 0,
+                    bottom: innerHeight,
+                    left: 0,
+                    right: innerWidth,
+                  };
+            if (
+              r.width < 43.99 ||
+              r.height < 43.99 ||
+              r.top < parent.top - 1 ||
+              r.left < parent.left - 1 ||
+              r.bottom > parent.bottom + 1 ||
+              r.right > parent.right + 1
+            )
+              issues.push([
+                node.id || node.className,
+                Math.round(r.x),
+                Math.round(r.y),
+                Math.round(r.width),
+                Math.round(r.height),
+              ]);
+          }
+          return issues;
+        });
+        assert.deepEqual(
+          errors,
+          [],
+          `${route.name} ${width}x${height} ${JSON.stringify(errors)}`,
+        );
+      }
+    }
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+});

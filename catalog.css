@@ -2,7 +2,7 @@
   box-sizing: border-box;
 }
 body {
-  background: #090e0c;
+  background: var(--rem-bg);
   color: #f4fff7;
   margin: 0;
   font:
@@ -39,13 +39,13 @@ button {
 }
 header a,
 span {
-  color: #b6ff71;
+  color: var(--rem-green);
 }
 .hero {
   background:
-    radial-gradient(circle at 92% 30%, #236d4c, transparent 45%),
+    radial-gradient(circle at 92% 30%, #087b33, transparent 45%),
     repeating-linear-gradient(130deg, transparent 0 16px, #ffffff08 16px 18px),
-    #113227;
+    #093418;
   border: 1px solid #335c4c;
   padding: clamp(20px, 4vw, 44px);
   border-radius: 22px;
@@ -72,7 +72,7 @@ button {
 .hero button,
 button[aria-pressed="true"] {
   color: #102617;
-  background: #b6ff71;
+  background: var(--rem-green);
 }
 nav {
   justify-content: flex-start;
@@ -86,7 +86,7 @@ nav {
   gap: 12px;
 }
 .cards a {
-  --accent: #72f5b1;
+  --accent: var(--rem-green);
   position: relative;
   background: linear-gradient(145deg, #19241f, #111815);
   border-radius: 16px;
@@ -94,10 +94,10 @@ nav {
   padding: clamp(12px, 2vw, 22px);
 }
 .cards [data-group="1"] {
-  --accent: #c8b1ff;
+  --accent: #fff;
 }
 .cards [data-group="2"] {
-  --accent: #ffbe75;
+  --accent: var(--rem-green);
 }
 .cards a:after {
   content: "↗";
@@ -127,7 +127,7 @@ p {
 a:focus-visible,
 button:focus-visible,
 .cards a:hover {
-  outline: 2px solid #b6ff71;
+  outline: 2px solid var(--rem-green);
   outline-offset: 1px;
 }
 #ranking {

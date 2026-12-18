@@ -315,8 +315,8 @@ function update(dt) {
 }
 function drawWorkshop() {
   let sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#ffc4d3");
-  sky.addColorStop(0.7, "#fff0cf");
+  sky.addColorStop(0, "#082015");
+  sky.addColorStop(0.7, "#1a6138");
   sky.addColorStop(0.71, "#6dce7d");
   sky.addColorStop(1, "#3b9954");
   ctx.fillStyle = sky;
@@ -330,7 +330,7 @@ function drawWorkshop() {
   }
   ctx.fillStyle = "#0f8f38";
   ctx.fillRect(70, 80, 820, 300);
-  ctx.fillStyle = "#fff8e7";
+  ctx.fillStyle = "#f5fff7";
   ctx.fillRect(86, 96, 788, 268);
   ctx.fillStyle = "#173326";
   ctx.font = "700 54px Arial";
@@ -386,9 +386,9 @@ function drawEnemy(e) {
   let [x, y, type] = e;
   ctx.save();
   let color =
-    type === "pixel" ? "#7868d8" : type === "roller" ? "#ff766f" : "#0f8f38";
+    type === "pixel" ? "#fff" : type === "roller" ? "#42e881" : "#111";
   glow(color, 8);
-  ctx.fillStyle = "#fff8e7";
+  ctx.fillStyle = "#f5fff7";
   ctx.beginPath();
   ctx.ellipse(x + 17, y + 19, 21, 16, 0, 0, 7);
   ctx.fill();
@@ -396,7 +396,7 @@ function drawEnemy(e) {
   ctx.beginPath();
   ctx.arc(x + 17, y + 14, 15, 0, 7);
   ctx.fill();
-  ctx.fillStyle = "#000";
+  ctx.fillStyle = color === "#111" ? "#fff" : "#000";
   ctx.fillRect(x + 9, y + 10, 5, 5);
   ctx.fillRect(x + 21, y + 10, 5, 5);
   ctx.fillStyle = color;
@@ -429,8 +429,8 @@ function drawRunner() {
 }
 function drawLevel() {
   let sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#ffb9cc");
-  sky.addColorStop(0.62, "#ffe7c4");
+  sky.addColorStop(0, "#06160e");
+  sky.addColorStop(0.62, "#175d32");
   sky.addColorStop(0.63, "#82dc91");
   sky.addColorStop(1, "#3d9b57");
   ctx.fillStyle = sky;
@@ -456,14 +456,14 @@ function drawLevel() {
   ctx.scale(1.35, 1.35);
   ctx.translate(-camera, -80);
   level.platforms.forEach((p) => {
-    ctx.fillStyle = "#8b5b3d";
+    ctx.fillStyle = "#14351e";
     ctx.fillRect(...p);
     ctx.fillStyle = "#48bd68";
     ctx.fillRect(p[0], p[1], p[2], 10);
     ctx.fillStyle = "#b5ec9c";
     ctx.fillRect(p[0], p[1], p[2], 3);
     for (let pebble = p[0] + 18; pebble < p[0] + p[2]; pebble += 34) {
-      ctx.fillStyle = "#68412f";
+      ctx.fillStyle = "#092414";
       ctx.beginPath();
       ctx.arc(pebble, p[1] + 18, 4, 0, 7);
       ctx.fill();
@@ -480,7 +480,7 @@ function drawLevel() {
   ctx.lineTo(level.goal + 5, 342);
   ctx.fill();
   if (level.boss) {
-    ctx.fillStyle = bossHP ? "#ff766f" : "#0f8f38";
+    ctx.fillStyle = bossHP ? "#42e881" : "#111";
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(780, 150, 76, 76, 18);
     else ctx.rect(780, 150, 76, 76);
@@ -504,8 +504,8 @@ function drawLevel() {
   });
   ctx.globalAlpha = 1;
   ctx.restore();
-  ctx.fillStyle = "#173326";
-  ctx.font = "700 12px monospace";
+  ctx.fillStyle = "#fff";
+  ctx.font = "700 19px monospace";
   ctx.textAlign = "left";
   ctx.fillText("TINTA " + inks[ink].name + " " + player.ink, 18, 28);
   if (paused) {
@@ -561,9 +561,11 @@ document.addEventListener("keydown", down);
 document.addEventListener("keyup", up);
 document.querySelectorAll("[data-key]").forEach((b) => {
   let k = b.dataset.key;
-  b.addEventListener("pointerdown", () => {
+  b.addEventListener("pointerdown", (event) => {
+    b.setPointerCapture?.(event.pointerId);
     down({ code: k });
   });
+  b.addEventListener("lostpointercapture", () => up({ code: k }));
   b.addEventListener("pointercancel", () => up({ code: k }));
   b.addEventListener("pointerup", () => up({ code: k }));
   b.addEventListener("pointerleave", () => up({ code: k }));

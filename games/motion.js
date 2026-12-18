@@ -80,9 +80,9 @@ window.ArcadeGames.snake = function ({
     paintArena(c, 400, 400);
     if (food) {
       c.save();
-      c.shadowColor = "#ff766f";
+      c.shadowColor = "#7cffac";
       c.shadowBlur = 16;
-      c.fillStyle = "#ff766f";
+      c.fillStyle = "#7cffac";
       c.beginPath();
       c.arc(food.x * S + 10, food.y * S + 11, 8, 0, 7);
       c.fill();
@@ -152,7 +152,7 @@ window.ArcadeGames.snake = function ({
       c.arc(fx + px * side * 4, fy + py * side * 4, 2, 0, 7);
       c.fill();
     }
-    c.strokeStyle = "#ff766f";
+    c.strokeStyle = "#7cffac";
     c.lineWidth = 2;
     c.beginPath();
     c.moveTo(h.x * S + 10 + dir.x * 9, h.y * S + 10 + dir.y * 9);
@@ -635,7 +635,7 @@ window.ArcadeGames.dodge = function ({
       score.textContent = Math.floor(distance);
     sync();
     let bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#050411");
+    bg.addColorStop(0, "#030906");
     bg.addColorStop(1, "#0a1c14");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);

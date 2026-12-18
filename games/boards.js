@@ -2,7 +2,7 @@ window.ArcadeGames ??= {};
 window.ArcadeGames.memory = function ({ stage, set }) {
   let clean = () => {};
   stage.innerHTML = "";
-  let icons = ["✦", "◆", "●", "▲", "✚", "☼", "♥", "✿"],
+  let icons = ["A", "B", "C", "D", "E", "F", "G", "H"],
     deck = [...icons, ...icons].sort(() => Math.random() - 0.5),
     open = [],
     done = [],
@@ -19,6 +19,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
   function syncCard(i, state) {
     const b = grid.children[i];
     b.dataset.state = state;
+    b.textContent = state === "hidden" ? "" : deck[i];
     b.setAttribute(
       "aria-label",
       state === "hidden"
@@ -30,7 +31,6 @@ window.ArcadeGames.memory = function ({ stage, set }) {
     let b = document.createElement("button");
     b.type = "button";
     b.className = "memory-card";
-    b.textContent = v;
     b.onclick = () => {
       if (lock || open.includes(i) || done.includes(i)) return;
       b.classList.add("open");
@@ -359,7 +359,7 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
       cell.setAttribute("role", "gridcell");
       cell.setAttribute(
         "aria-label",
-        v === 1 ? "Ficha verde" : v === 2 ? "Ficha coral" : "Casilla vacía",
+        v === 1 ? "Ficha verde" : v === 2 ? "Ficha blanca" : "Casilla vacía",
       );
       g.append(cell);
     });

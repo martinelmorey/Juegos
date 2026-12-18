@@ -13,7 +13,7 @@
       "02",
       "Snake",
       "Crecé, juntá energía y evitá las paredes y tu propia cola.",
-      "Flechas o WASD para moverte.",
+      "Usá las flechas para girar.",
     ],
     pong: [
       "03",
@@ -55,7 +55,7 @@
       "09",
       "Whack-a-Pixel",
       "Atrapá los píxeles brillantes antes de que se acabe el tiempo.",
-      "Tocá cada píxel rosa que aparezca.",
+      "Tocá el píxel verde antes de que desaparezca.",
     ],
     reaction: [
       "10",
@@ -113,6 +113,16 @@
   if (title) title.textContent = meta[1];
   if (description) description.textContent = meta[2];
   hint.textContent = meta[3];
+  document.querySelector(".game-first-score small").textContent =
+    {
+      memory: "Intentos",
+      tic: "Turno",
+      connect: "Turno",
+      reaction: "Tiempo",
+      pong: "Marcador",
+      simon: "Ronda",
+      rps: "Victorias",
+    }[key] || "Puntos";
   let clean = () => {};
   const set = (n, s, terminal = false, result = n) => {
     if (terminal) ArcadeScores.finish(result);
@@ -122,6 +132,7 @@
     document.body.classList.toggle("game-over", terminal);
     if (recordsToggle) recordsToggle.hidden = !terminal;
     if (!terminal) document.body.classList.remove("records-open");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (score.animate)
       score.animate(
         [
@@ -190,6 +201,7 @@
       let b = document.createElement("button");
       b.type = "button";
       b.textContent = v[0];
+      b.dataset.key = v[1];
       b.setAttribute("aria-label", v[2] || controlLabels[v[1]] || v[0]);
       const press = () =>
           document.dispatchEvent(
@@ -372,10 +384,10 @@
       return;
     }
     let sky = g.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, key === "platformer" ? "#ffc3d1" : "#bceeff");
-    sky.addColorStop(0.67, "#fff1d3");
+    sky.addColorStop(0, key === "platformer" ? "#0a2416" : "#0b2515");
+    sky.addColorStop(0.67, "#215437");
     sky.addColorStop(0.68, "#65ce79");
-    sky.addColorStop(1, "#8b5b3d");
+    sky.addColorStop(1, "#082211");
     g.fillStyle = sky;
     g.fillRect(0, 0, w, h);
     cloud(g, w * 0.12, h * 0.14, 0.72);
