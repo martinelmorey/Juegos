@@ -428,6 +428,7 @@ body[data-ui][data-game] .game-first-bar :is(button, .game-first-back) {
   min-height: 44px;
 }
 body[data-ui][data-game] .game-first-bar #status {
+  max-width: 100%;
   font-size: 12px;
 }
 body[data-ui][data-game]

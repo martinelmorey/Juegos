@@ -124,3 +124,16 @@ test("Neo: fullscreen round trip, synthesized sound and paddle dragging", () =>
     assert.ok(Number(await court.getAttribute("data-player-y")) > first);
     assert.ok(await p.evaluate(() => window.notes > 0));
   }));
+test("Neo: long status stays clear of the score on small screens", () =>
+  check(async (p, url) => {
+    await p.setViewportSize({ width: 320, height: 568 });
+    for (const game of ["breakout", "maze", "pong"]) {
+      await p.goto(`${url}/game.html?game=${game}`);
+      const clear = await p.evaluate(() => {
+        const status = document.querySelector("#status").getBoundingClientRect();
+        const score = document.querySelector(".game-first-score").getBoundingClientRect();
+        return status.width > 0 && status.right <= score.left;
+      });
+      assert.ok(clear, game);
+    }
+  }));
