@@ -124,8 +124,8 @@
       rps: "Victorias",
     }[key] || "Puntos";
   let clean = () => {};
-  const set = (n, s, terminal = false, result = n) => {
-    if (terminal) ArcadeScores.finish(result);
+  const set = (n, s, terminal = false, result = n, victory = false) => {
+    if (terminal) ArcadeScores.finish(result, victory);
     else ArcadeScores.resume();
     score.textContent = n;
     status.textContent = s;

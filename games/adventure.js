@@ -12,7 +12,7 @@ window.ArcadeGames.maze = function ({
     grid,
     player,
     goal,
-    startTime = performance.now(),
+    startTime = playClock.now(),
     lastTime = 0,
     live = true,
     frameId;
@@ -75,7 +75,7 @@ window.ArcadeGames.maze = function ({
     grid[goal.y][goal.x] = 2;
     updateProgress();
     set(
-      Math.max(0, 3000 - Math.round((performance.now() - startTime) / 10)),
+      Math.max(0, 3000 - Math.round((playClock.now() - startTime) / 10)),
       "Nivel " + level + " de 3 · Encontrá el cofre",
     );
   }
@@ -167,11 +167,11 @@ window.ArcadeGames.maze = function ({
       lastTime = time;
       updateTelemetry(elapsed);
     }
-    frameId = requestAnimationFrame(draw);
+    frameId = playClock.frame(draw);
   }
   function finish() {
     live = false;
-    let seconds = (performance.now() - startTime) / 1000,
+    let seconds = (playClock.now() - startTime) / 1000,
       coupon =
         seconds <= 30 ? "REM20OFF" : seconds <= 60 ? "REM15OFF" : "REM10OHH",
       box = document.createElement("div");
@@ -209,11 +209,11 @@ window.ArcadeGames.maze = function ({
   document.addEventListener("keydown", keydown);
   clean = () => {
     live = false;
-    cancelAnimationFrame(frameId);
+    playClock.cancelFrame(frameId);
     document.removeEventListener("keydown", keydown);
   };
   load();
-  frameId = requestAnimationFrame(draw);
+  frameId = playClock.frame(draw);
   return clean;
 };
 

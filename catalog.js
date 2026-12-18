@@ -1,131 +1,103 @@
 const games = [
-  [
-    "tetris",
-    "Tetris",
-    1,
-    "Completá líneas",
-    "M4 8h24v8H4zM12 16h8v8h-8zM12 8v8m8-8v8",
-  ],
-  ["snake", "Snake", 0, "Comé y crecé", "M3 24h18v-8H9V8h15m3 15h1"],
-  [
-    "rem_runner",
-    "Rem Runner",
-    0,
-    "Repará el taller",
-    "M3 25h10v-7h9v-7h7M7 5h6v6H7z",
-  ],
-  [
-    "memory",
-    "Memory",
-    1,
-    "Encontrá las parejas",
-    "M3 6h11v20H3zM18 6h11v20H18zM8 15v2m15-2v2",
-  ],
-  ["pong", "Pong", 0, "Llegá a siete", "M4 4v13m24-2v13M13 12h4v4h-4z"],
-  [
-    "breakout",
-    "Breakout",
-    0,
-    "Rompé el muro",
-    "M3 5h7m3 0h7m3 0h6M3 10h7m3 0h7M9 27h14m-7-9h1",
-  ],
-  [
-    "merge",
-    "2048",
-    1,
-    "Uní fichas iguales",
-    "M3 10V7h10v8H3v9h10M19 6v10h10M26 6v20",
-  ],
-  [
-    "dodge",
-    "Astro Dodge",
-    0,
-    "Esquivá meteoritos",
-    "M16 7 5 27l11-5 11 5zM4 6v2m22-4v4",
-  ],
-  [
-    "connect",
-    "Connect 4",
-    1,
-    "Alineá cuatro",
-    "M4 4h24v24H4zM9 23h.5m4-5h.5m4-5h.5m4-5h.5",
-  ],
-  [
-    "whack",
-    "Whack-a-Pixel",
-    2,
-    "Encadená golpes",
-    "M4 16h7m10 0h7M16 4v7m0 10v7M8 8l2 2m12 12 2 2M8 24l2-2M22 10l2-2",
-  ],
-  [
-    "reaction",
-    "Color Rush",
-    2,
-    "Tocá al cambiar",
-    "M18 3 6 18h9l-1 11 12-16h-9z",
-  ],
-  [
-    "tic",
-    "Tic Tac Toe",
-    1,
-    "Tres en línea",
-    "M4 4l10 10m0-10L4 14m14 4h10v10H18z",
-  ],
-  [
-    "simon",
-    "Simon Pulse",
-    2,
-    "Repetí la secuencia",
-    "M4 4h9v9H4zM19 4h9v9h-9zM4 19h9v9H4zM19 19h9v9h-9z",
-  ],
-  [
-    "rps",
-    "Piedra, papel o tijera",
-    1,
-    "Ganale a la CPU",
-    "M4 5l24 21M4 26 28 5M4 5h6v6H4zm0 16h6v6H4z",
-  ],
-  [
-    "math",
-    "Math Sprint",
-    2,
-    "Resolvé diez cuentas",
-    "M3 9h11M8 4v10m11-5h10M4 20l9 9m0-9-9 9m15-7h10m-10 5h10",
-  ],
-  [
-    "maze",
-    "Cofre Rush",
-    1,
-    "Salí del laberinto",
-    "M4 28V4h24v24H10V10h12v12h-6v-6",
-  ],
+  ["tetris", "Tetris", 1, "Completá líneas"],
+  ["snake", "Snake", 0, "Comé y crecé"],
+  ["rem_runner", "Rem Runner", 0, "Repará el taller"],
+  ["memory", "Memory", 1, "Encontrá las parejas"],
+  ["pong", "Pong", 0, "Llegá a siete"],
+  ["breakout", "Breakout", 0, "Rompé el muro"],
+  ["merge", "2048", 1, "Uní fichas iguales"],
+  ["dodge", "Astro Dodge", 0, "Esquivá meteoritos"],
+  ["connect", "Connect 4", 1, "Alineá cuatro"],
+  ["whack", "Whack-a-Pixel", 2, "Encadená golpes"],
+  ["reaction", "Color Rush", 2, "Tocá al cambiar"],
+  ["tic", "Tic Tac Toe", 1, "Tres en línea"],
+  ["simon", "Simon Pulse", 2, "Repetí la secuencia"],
+  ["rps", "Piedra, papel o tijera", 1, "Ganale a la CPU"],
+  ["math", "Math Sprint", 2, "Resolvé diez cuentas"],
+  ["maze", "Cofre Rush", 1, "Salí del laberinto"],
 ];
 const grid = document.querySelector(".cards"),
   filters = [...document.querySelectorAll("nav button")];
-for (const [key, title, group, copy, path] of games) {
-  const a = document.createElement("a");
+function list(key) {
+  try {
+    const value = JSON.parse(ArcadeScores.read(key));
+    if (Array.isArray(value))
+      return value.filter((id) => games.some(([k]) => k === id));
+  } catch {}
+  return [];
+}
+const favorites = new Set(list("rem-stars"));
+const tiles = new Map();
+let filter = 0;
+function render() {
+  filters.forEach((b, i) => b.setAttribute("aria-pressed", i === filter));
+  for (const [key, { tile, star, group }] of tiles) {
+    star.setAttribute("aria-pressed", favorites.has(key));
+    tile.hidden =
+      filter === 4 ? !favorites.has(key) : filter !== 0 && group !== filter - 1;
+  }
+  const empty = !grid.querySelector("article:not([hidden])");
+  document.querySelector("#empty").hidden = !empty;
+  document.querySelector("#random").disabled = empty;
+}
+for (const [key, title, group, copy] of games) {
+  const tile = document.createElement("article"),
+    a = document.createElement("a"),
+    star = document.createElement("button");
+  tile.dataset.id = key;
   a.href =
     key === "tetris"
       ? "tetris/"
       : key === "rem_runner"
         ? "rem-runner/"
         : "game.html?game=" + key;
-  a.dataset.group = group;
-  a.innerHTML = `<svg aria-hidden="true" viewBox="0 0 32 32"><path d="${path}"/></svg><strong>${title}</strong><small>${copy}</small>`;
+  a.innerHTML = `<div class="scene"><img alt="" src="assets/neo/${key}.png"></div><strong>${title}</strong><small>${copy}</small>`;
   const best = ArcadeScores.personal(key);
   if (best !== null)
     a.lastChild.textContent = "Mejor: " + ArcadeScores.format(key, best);
-  grid.append(a);
-}
-filters.forEach((button, i) => {
-  button.setAttribute("aria-pressed", i === 0);
-  button.onclick = () => {
-    for (const b of filters) b.setAttribute("aria-pressed", button === b);
-    for (const a of grid.children)
-      a.hidden = i !== 0 && Number(a.dataset.group) !== i - 1;
+  star.setAttribute("aria-label", "Favorito: " + title);
+
+  star.onclick = () => {
+    if (favorites.has(key)) favorites.delete(key);
+    else favorites.add(key);
+    try {
+      localStorage.setItem("rem-stars", JSON.stringify([...favorites]));
+    } catch {}
+    render();
   };
-});
+  tile.append(a, star);
+  grid.append(tile);
+  tiles.set(key, { tile, star, group, a });
+}
+filters.forEach(
+  (button, i) =>
+    (button.onclick = () => {
+      filter = i;
+      render();
+    }),
+);
 document.querySelector("#random").onclick = () => {
-  const pool = grid.querySelectorAll("a:not([hidden])");
-  pool[Math.floor(Math.random() * pool.length)].click();
+  const pool = grid.querySelectorAll("article:not([hidden]) a");
+  if (pool.length) pool[Math.floor(Math.random() * pool.length)].click();
 };
+function refresh() {
+  const now = new Date();
+  const day =
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+  const [id, title] = games[day % games.length];
+  document.querySelector("h1").textContent = title;
+  document.querySelector("#featured").href = tiles.get(id).a.href;
+  const recent = document.querySelector("#recent"),
+    ids = list("rem-recent");
+  recent.hidden = !ids.length;
+  recent.replaceChildren("Recientes");
+  for (const key of ids.slice(0, 4)) {
+    const a = document.createElement("a");
+    a.href = tiles.get(key).a.href;
+    a.textContent = tiles.get(key).a.querySelector("strong").textContent;
+    recent.append(a);
+  }
+}
+render();
+refresh();
+window.addEventListener("pageshow", refresh);

@@ -50,7 +50,7 @@ function persist() {
   } catch {}
 }
 function sound(freq = 220, duration = 0.06) {
-  if (save.muted) return;
+  if (save.muted || !window.AudioContext) return;
   if (!audioContext) audioContext = new AudioContext();
   let o = audioContext.createOscillator(),
     g = audioContext.createGain();
@@ -598,6 +598,7 @@ saveRunner.onclick = async () => {
   saveRunner.textContent = result.message;
   saveRunner.disabled = result.ok;
 };
+if (ArcadeScores.read("rem-sound") !== null) save.muted = ArcadeScores.read("rem-sound") === "off";
 mute.onclick = () => {
   save.muted = !save.muted;
   mute.textContent = save.muted ? "Audio off" : "Audio";

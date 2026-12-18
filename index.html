@@ -9,22 +9,30 @@
     <meta name="theme-color" content="#090e0c" />
     <title>REM Arcade · 16 juegos gratis</title>
     <link rel="stylesheet" href="catalog.css" />
-  <link rel="stylesheet" href="rem-ui.css"></head>
+    <link rel="stylesheet" href="rem-ui.css" />
+  </head>
   <body>
     <main class="catalog">
       <header>
         <b>REM<span> / </span>ARCADE</b><a href="#ranking">Top del mes ↓</a>
       </header>
       <section class="hero">
-        <small>REM ENTERPRISES &nbsp; / &nbsp; 16 JUEGOS</small>
-        <h1>¿A qué jugamos?</h1>
-        <button id="random">Sorprendeme ↗</button>
+        <small>JUEGO DEL DÍA</small>
+        <h1>REM Arcade</h1>
+        <a id="featured">Jugar</a>
       </section>
+      <div id="recent" hidden></div>
+      <div class="shelf">
+        <h2>Catálogo</h2>
+        <button id="random">Sorprendeme ↗</button>
+      </div>
       <nav aria-label="Filtrar por categoría">
         <button aria-pressed="true">Todos</button><button>Acción</button
-        ><button>Ingenio</button><button>Reflejos</button>
+        ><button>Ingenio</button><button>Reflejos</button
+        ><button aria-label="Favoritos"></button>
       </nav>
       <section class="cards" aria-label="Juegos"></section>
+      <p id="empty" hidden>Marcá la estrella de un juego para guardarlo acá.</p>
       <section id="ranking">
         <h2>Top del mes</h2>
         <ol id="home-ranking" aria-live="polite">

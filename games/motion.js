@@ -71,7 +71,7 @@ window.ArcadeGames.snake = function ({
         food = nextSnakeFood(body);
         if (!food) {
           live = false;
-          set(pts, "¡Serpentario completo!", true);
+          set(pts, "¡Serpentario completo!", true, pts, true);
         }
       } else body.pop();
       c.canvas.dataset.head = h.x + "," + h.y;
@@ -166,9 +166,9 @@ window.ArcadeGames.snake = function ({
       c.arc(burst.x * S + 10, burst.y * S + 10, 8 + progress * 18, 0, 7);
       c.stroke();
     }
-    if (live) requestAnimationFrame(tick);
+    if (live) playClock.frame(tick);
   }
-  requestAnimationFrame(tick);
+  playClock.frame(tick);
   return clean;
 };
 window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
@@ -194,6 +194,19 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     court.dataset.ballX = Math.round(ball.x);
     court.dataset.event = flash?.type || "serve";
   };
+  const follow = (event) => {
+    if (!live) return;
+    const r = court.getBoundingClientRect();
+    me = Math.max(10, Math.min(H - paddleH - 10, (event.clientY - r.top) * H / r.height - paddleH / 2));
+    sync();
+  };
+  court.addEventListener("pointerdown", (e) => {
+    court.setPointerCapture(e.pointerId);
+    follow(e);
+  });
+  court.addEventListener("pointermove", (e) => {
+    if (court.hasPointerCapture(e.pointerId)) follow(e);
+  });
   set("0 — 0", "Saque neón · primero a 7");
   sync();
   const kd = (e) => {
@@ -225,7 +238,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
       dx: direction * 5.2,
       dy: (Math.random() - 0.5) * 6.5,
     };
-    flash = { type: "point", at: performance.now() };
+    flash = { type: "point", at: playClock.now() };
     set(player + " — " + cpu, label + " · saque");
   }
   function loop(time) {
@@ -476,7 +489,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
       if (!br.some((v) => v.on)) {
         live = false;
         running = false;
-        set(pts, "¡Muro destruido!", true);
+        set(pts, "¡Muro destruido!", true, pts, true);
       }
     }
     sync();
@@ -554,7 +567,7 @@ window.ArcadeGames.dodge = function ({
     live = true,
     left = false,
     right = false,
-    last = performance.now(),
+    last = playClock.now(),
     spawn = last,
     feedback = "Corredor despejado";
   const sync = () => {
@@ -705,8 +718,8 @@ window.ArcadeGames.dodge = function ({
     c.fillStyle = "#fff";
     c.font = "800 13px Arial";
     c.fillText("DISTANCIA " + Math.floor(distance) + " KM", 24, 36);
-    if (live) requestAnimationFrame(loop);
+    if (live) playClock.frame(loop);
   }
-  requestAnimationFrame(loop);
+  playClock.frame(loop);
   return clean;
 };

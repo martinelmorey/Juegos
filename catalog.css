@@ -86,33 +86,13 @@ nav {
   gap: 12px;
 }
 .cards a {
-  --accent: var(--rem-green);
+  display: block;
+  height: 100%;
   position: relative;
   background: linear-gradient(145deg, #19241f, #111815);
   border-radius: 16px;
   border: 1px solid #2a3831;
-  padding: clamp(12px, 2vw, 22px);
-}
-.cards [data-group="1"] {
-  --accent: #fff;
-}
-.cards [data-group="2"] {
-  --accent: var(--rem-green);
-}
-.cards a:after {
-  content: "↗";
-  position: absolute;
-  right: 14px;
-  top: 12px;
-  color: var(--accent);
-}
-svg {
-  width: 40px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2.7;
-  stroke-linejoin: round;
-  stroke-linecap: round;
+  padding: 0 0 15px;
 }
 strong {
   display: block;
@@ -160,4 +140,225 @@ p {
   header a {
     font-size: 12px;
   }
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% 0, #21143d, transparent 640px), #090817;
+  color: #faf6ff;
+}
+header b,
+.shelf h2,
+#ranking h2,
+.hero small {
+  font:
+    normal clamp(16px, 2vw, 23px) Neo,
+    monospace;
+}
+header b {
+  color: #f8ffff;
+  text-shadow: 2px 2px #7534ce;
+}
+.hero {
+  background:
+    linear-gradient(90deg, #080620fa, #130b3699 46%, transparent 78%),
+    url(assets/neo/city.png) 75% center/cover;
+  image-rendering: pixelated;
+  border: 1px solid #955adf;
+  border-radius: 12px;
+  box-shadow: 0 0 30px #8628fb22;
+}
+.hero small {
+  font-size: 13px;
+  color: #79ffd1;
+  letter-spacing: 0;
+}
+h1 {
+  max-width: 66%;
+  font-size: clamp(26px, 5vw, 58px);
+  text-shadow: 3px 3px #6c33aa;
+  text-wrap: balance;
+}
+#featured {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #53ffb3;
+  color: #090e21;
+  font:
+    17px Neo,
+    monospace;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 6px;
+  box-shadow:
+    0 4px #17896a,
+    0 0 23px #42ffa644;
+}
+.shelf,
+#recent:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  justify-content: space-between;
+}
+.shelf h2 {
+  margin: 0;
+}
+#random {
+  background: none;
+  color: #68ffbf;
+  padding: 0;
+}
+#recent:not([hidden]) {
+  overflow: auto;
+  justify-content: start;
+  white-space: nowrap;
+  color: #e6dcff;
+  font-size: 14px;
+}
+#recent a {
+  padding: 13px 16px;
+  border: 1px solid #493766;
+  border-radius: 8px;
+  min-height: 46px;
+}
+nav {
+  margin: 6px 0 15px;
+}
+nav button {
+  background: #211c36;
+  border-radius: 8px;
+  min-width: 44px;
+}
+nav button[aria-pressed="true"] {
+  background: #65ffc1;
+}
+@media (max-width: 375px) {
+  nav button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+}
+.cards article {
+  position: relative;
+  --tone: 265deg;
+  --drift: 0px;
+  --rise: -5px;
+}
+.cards article:nth-child(4n + 2) {
+  --tone: 164deg;
+  --drift: 9px;
+  --rise: 0px;
+}
+.cards article:nth-child(4n + 3) {
+  --tone: 330deg;
+  --drift: 5px;
+}
+.cards article:nth-child(4n) {
+  --tone: 212deg;
+  --rise: -3px;
+}
+.cards a {
+  border: 1px solid #393051;
+  border-radius: 12px;
+  background: #151327;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.cards strong,
+.cards small {
+  padding: 0 12px;
+  display: block;
+}
+.cards small {
+  color: #c4bedb;
+}
+.cards button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: transparent;
+  color: #dddcfa;
+  font: 22px system-ui;
+  text-shadow: 0 1px 6px #120725;
+}
+.cards button[aria-pressed="true"],
+nav button:last-child:not([aria-pressed="true"]) {
+  color: #ffd166;
+}
+.scene {
+  height: clamp(92px, 12vw, 136px);
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(
+      ellipse at bottom,
+      hsl(var(--tone) 85% 45% / 0.65),
+      transparent 78%
+    ),
+    radial-gradient(#ffffff2b 1px, transparent 1px) 0 0/15px 15px,
+    hsl(var(--tone) 57% 14%);
+  border-bottom: 1px solid #fff1;
+  position: relative;
+}
+.scene:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(#0000 0 3px, #09021f22 3px 4px);
+}
+.scene img {
+  width: clamp(72px, 8vw, 108px);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 9px #11042b88);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scene img {
+    animation: float 1.65s steps(5) alternate 2;
+  }
+  .cards a:is(:hover, :focus-visible) img {
+    animation: drift 0.48s steps(4) alternate infinite;
+  }
+}
+@keyframes float {
+  to {
+    transform: translate(var(--drift), var(--rise));
+  }
+}
+@keyframes drift {
+  to {
+    transform: translateY(-5px) scale(1.12);
+  }
+}
+nav button:last-child::before,
+.cards button::before {
+  content: "";
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  clip-path: polygon(
+    50% 0,
+    64% 34%,
+    100% 37%,
+    72% 61%,
+    81% 98%,
+    50% 77%,
+    19% 98%,
+    28% 61%,
+    0 37%,
+    36% 34%
+  );
+}
+.cards button[aria-pressed="false"]::before {
+  opacity: 0.6;
+}
+#featured::before {
+  content: "";
+  border: 7px solid transparent;
+  border-left: 10px solid;
+  margin-right: 3px;
 }

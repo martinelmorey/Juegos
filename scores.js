@@ -22,10 +22,11 @@ window.ArcadeScores = (() => {
   function resume() {
     if (run?.done) begin(run.game);
   }
-  function finish(score) {
+  function finish(score, victory = false) {
     if (!run || run.done || !Number.isSafeInteger(score) || score < 0) return;
     run.score = score;
     run.done = true;
+    run.victory = victory;
     window.dispatchEvent(new Event("runend"));
   }
   function read(k) {

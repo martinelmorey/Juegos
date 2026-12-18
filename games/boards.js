@@ -15,7 +15,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
   grid.dataset.phase = "choose";
   stage.append(grid);
   set(0, "Elegí una carta");
-  clean = () => clearTimeout(timer);
+  clean = () => playClock.cancel(timer);
   function syncCard(i, state) {
     const b = grid.children[i];
     b.dataset.state = state;
@@ -45,7 +45,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
       lock = true;
       grid.dataset.phase = "checking";
       set(turns, "Comparando…");
-      timer = setTimeout(() => {
+      timer = playClock.later(() => {
         if (deck[open[0]] === deck[open[1]]) {
           open.forEach((n) => {
             grid.children[n].classList.remove("open");
@@ -151,7 +151,7 @@ window.ArcadeGames.merge = function ({ stage, set }) {
       if (a.includes(2048)) {
         live = false;
         grid.dataset.phase = "complete";
-        set(pts, "¡Llegaste a 2048!", true);
+        set(pts, "¡Llegaste a 2048!", true, pts, true);
       } else if (!canMove()) {
         live = false;
         grid.dataset.phase = "complete";
@@ -299,9 +299,9 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
     if (over || turn !== 1 || board[i]) return;
     board[i] = 1;
     after(1);
-    if (!over) pending = setTimeout(cpu, 300);
+    if (!over) pending = playClock.later(cpu, 300);
   }
-  clean = () => clearTimeout(pending);
+  clean = () => playClock.cancel(pending);
   draw();
   return clean;
 };
@@ -368,7 +368,7 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
     if (over || turn !== 1 || !place(col, 1)) return;
     after(1);
     if (!over)
-      pending = setTimeout(() => {
+      pending = playClock.later(() => {
         const options = available();
         if (!options.length) {
           over = true;
@@ -420,7 +420,7 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
     }
     draw();
   }
-  clean = () => clearTimeout(pending);
+  clean = () => playClock.cancel(pending);
   draw();
   return clean;
 };

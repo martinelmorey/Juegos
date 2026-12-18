@@ -722,10 +722,248 @@ body[data-ui] .game-first-stage #stage button:focus-visible {
     position: static;
   }
 }
-body[data-ui][data-game="tetris"] .game-first-tetris-panel :is(.label,.compact-stats b) {
+body[data-ui][data-game="tetris"]
+  .game-first-tetris-panel
+  :is(.label, .compact-stats b) {
   color: var(--rem-green);
 }
 body[data-ui][data-game="tetris"] .game-first-tetris-panel .compact-stats {
   font-size: 10px;
   color: white;
+}
+@font-face {
+  font-family: Neo;
+  src: url("assets/silkscreen.ttf") format("truetype");
+  font-display: swap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(root) {
+    animation-duration: 0.18s;
+  }
+}
+:root:not([data-theme="light"]) {
+  --rem-bg: #090817;
+  --rem-panel: #1b1532;
+  --rem-line: #453569;
+  --rem-accent: #5fffc0;
+  --rem-dim: #cec4e6;
+  --rem-key: #221941;
+}
+body[data-ui] .game-first-identity {
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+body[data-ui] .game-first-identity h1::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 12px;
+  border-inline: 3px solid var(--rem-accent);
+  margin-right: 6px;
+  box-sizing: border-box;
+}
+body[data-ui][data-game] .game-first-bar #neo-open {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 44px !important;
+  min-height: 44px !important;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+}
+body[data-ui] .game-first-bar .game-first-score small {
+  font: 11px system-ui;
+  letter-spacing: 0;
+}
+body[data-ui][data-game] .game-first-bar #score {
+  font:
+    18px Neo,
+    monospace;
+  letter-spacing: -1px;
+}
+body[data-ui][data-game]:not([data-game="maze"]) .game-first-stage #stage {
+  background:
+    radial-gradient(ellipse, #1f1541, transparent 78%),
+    radial-gradient(#624c914d 1px, transparent 1px) 0 0/16px 16px,
+    #0c0a1d;
+  box-shadow: inset 0 0 0 1px #483874;
+  border-radius: 10px;
+}
+body[data-ui][data-game] :is(.mobile-controls, .controls) button {
+  border-radius: 9px;
+  box-shadow:
+    inset 0 -4px #0004,
+    0 0 10px #7945ed1c;
+}
+body[data-ui][data-game] :is(.mobile-controls, .controls) button.rem-held {
+  box-shadow: 0 0 15px #53ffb388;
+  transform: translateY(2px);
+}
+body:is([data-game="maze"], [data-game="snake"], [data-game="pong"]) #stage {
+  touch-action: none;
+}
+body[data-ui][data-game="snake"] .game-first-stage #stage {
+  padding: 2px;
+  container-type: size;
+}
+body[data-ui][data-game="snake"] .game-first-stage #stage > canvas {
+  width: min(100cqw, 100cqh) !important;
+  height: min(100cqw, 100cqh) !important;
+  box-shadow: 0 0 24px #39ffc526;
+}
+@media (min-height: 700px) and (orientation: portrait) {
+  body[data-ui][data-game="snake"] .game-first-controls #mobile-controls {
+    grid-template-columns: repeat(3, clamp(58px, 17vw, 80px));
+    grid-template-rows: 58px 58px;
+  }
+  body[data-ui][data-game="snake"] .game-first-shell {
+    grid-template-rows: 48px minmax(0, 1fr) 124px;
+  }
+  body[data-ui][data-game="snake"] #mobile-controls button {
+    min-height: 58px;
+  }
+}
+#neo-options {
+  box-sizing: border-box;
+  width: min(350px, 94vw);
+  padding: 20px;
+  color: white;
+  background: #131026;
+  border: 1px solid #9771ff;
+  box-shadow: 0 0 42px #9453ff44;
+  border-radius: 12px;
+  font: 16px system-ui;
+}
+#neo-options::backdrop {
+  background: #040214c9;
+}
+#neo-options h2 {
+  color: #66ffc2;
+  font:
+    24px Neo,
+    monospace;
+  margin: 0 0 14px;
+}
+#neo-options button {
+  font: 600 15px system-ui;
+  color: white;
+  background: #292045;
+  border: 1px solid #58457f;
+  min-height: 46px;
+  width: 100%;
+  margin: 4px 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#neo-options button[hidden] {
+  display: none;
+}
+#neo-options #neo-continue {
+  background: #62ffb5;
+  color: #121022;
+}
+#neo-result:not(:empty):not([hidden]) {
+  position: fixed;
+  z-index: 50;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top) + 68px);
+  padding: 12px 16px;
+  pointer-events: none;
+  color: #fff;
+  background: #1f153bf7;
+  border: 1px solid #ec78ff;
+  border-radius: 8px;
+  font:
+    16px Neo,
+    monospace;
+  width: max-content;
+  max-width: 94vw;
+  text-align: center;
+  box-shadow: 0 4px 20px #090616aa;
+}
+#neo-result[data-kind="best"]:not(:empty) {
+  color: #ffde81;
+  border-color: currentColor;
+}
+#neo-result[data-kind="win"]:not(:empty) {
+  color: #69ffbf;
+  border-color: currentColor;
+}
+.records-open #neo-result {
+  display: none;
+}
+.neo-pixel {
+  position: fixed;
+  width: 5px;
+  height: 5px;
+  z-index: 51;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #neo-result:not([hidden]) {
+    animation: neo-in 0.25s steps(5);
+  }
+}
+@keyframes neo-in {
+  from {
+    opacity: 0.2;
+    translate: 0 -10px;
+  }
+}
+body[data-ui][data-game="rem-runner"] .game-first-bar #score {
+  font: 700 13px system-ui;
+  letter-spacing: 0;
+}
+body[data-ui][data-game="rem-runner"] .game-first-bar .game-first-identity h1 {
+  font-size: 13px;
+}
+body[data-ui][data-game="rem-runner"] .game-first-identity h1::before,
+body[data-ui][data-game="tetris"] .game-first-identity h1::before {
+  border: 0;
+  border-bottom: 2px solid var(--rem-accent);
+  border-right: 2px solid var(--rem-accent);
+  width: 7px;
+  height: 7px;
+  transform: translateY(-3px) rotate(45deg);
+}
+.neo-marquee {
+  display: none;
+}
+/* Use the spare space around the square board without stretching the cells. */
+@container (max-aspect-ratio: 4/5) {
+  #stage .neo-marquee {
+    display: flex;
+    position: absolute;
+    inset: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    height: calc((100cqh - 100cqw) / 2);
+    font:
+      14px Neo,
+      monospace;
+    color: #78ffd1;
+    pointer-events: none;
+  }
+  #stage .neo-horizon {
+    position: absolute;
+    inset: auto 0 0;
+    height: calc((100cqh - 100cqw) / 2);
+    background:
+      linear-gradient(#0c0a1d, transparent 90%),
+      url(assets/neo/city.png) 80% 65% / cover;
+    image-rendering: pixelated;
+    opacity: 0.72;
+    pointer-events: none;
+  }
 }

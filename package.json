@@ -2,7 +2,7 @@
   "name": "juegos-visual-audit",
   "scripts": {
     "test:layout": "node tests/visual/assert-layout.cjs",
-    "test:quality": "node --test --test-concurrency=1 tests/visual/quality-regressions.cjs tests/visual/tetris-release.cjs tests/visual/cofre-rush-release.cjs tests/visual/mobile-system-release.cjs tests/visual/snake-release.cjs tests/visual/mobile-controls-dock.cjs tests/visual/catalog-release.cjs tests/visual/game-first-pilot-release.cjs tests/visual/remaining-game-first-release.cjs tests/visual/board-game-first-release.cjs tests/visual/direct-game-first-release.cjs",
+    "test:quality": "node --test --test-concurrency=1 tests/visual/quality-regressions.cjs tests/visual/tetris-release.cjs tests/visual/cofre-rush-release.cjs tests/visual/mobile-system-release.cjs tests/visual/snake-release.cjs tests/visual/mobile-controls-dock.cjs tests/visual/catalog-release.cjs tests/visual/neo-retro.cjs tests/visual/game-first-pilot-release.cjs tests/visual/remaining-game-first-release.cjs tests/visual/board-game-first-release.cjs tests/visual/direct-game-first-release.cjs",
     "test:design": "node --test tests/design/validate-directions.cjs",
     "test:tetris": "node --test tests/visual/tetris-release.cjs",
     "test:cofre": "node --test tests/visual/cofre-rush-release.cjs",

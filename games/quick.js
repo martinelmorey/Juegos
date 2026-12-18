@@ -61,15 +61,16 @@ window.ArcadeGames.whack = function ({ stage, score, status, set }) {
     target.dataset.state = "target";
     target.setAttribute("aria-label", `Golpear píxel en hueco ${active + 1}`);
     sync();
-    popTimer = setTimeout(pop, 560);
+    popTimer = playClock.later(pop, 560);
   }
   clock = setInterval(() => {
+    if (playClock.paused) return;
     left--;
     sync();
     if (left <= 0) {
       live = false;
       clearInterval(clock);
-      clearTimeout(popTimer);
+      playClock.cancel(popTimer);
       grid.dataset.phase = "complete";
       grid.querySelectorAll(".hole").forEach((b, i) => {
         b.classList.remove("active");
@@ -84,7 +85,7 @@ window.ArcadeGames.whack = function ({ stage, score, status, set }) {
   clean = () => {
     live = false;
     clearInterval(clock);
-    clearTimeout(popTimer);
+    playClock.cancel(popTimer);
   };
   grid.dataset.phase = "playing";
   set(0, "30 s · combo 0");
@@ -129,7 +130,7 @@ window.ArcadeGames.simon = function ({ stage, set }) {
   function pulse(i) {
     let b = pads.children[i];
     b.classList.add("active");
-    timers.push(setTimeout(() => b.classList.remove("active"), 280));
+    timers.push(playClock.later(() => b.classList.remove("active"), 280));
   }
   function show() {
     wrap.dataset.phase = "watch";
@@ -137,10 +138,10 @@ window.ArcadeGames.simon = function ({ stage, set }) {
     set(round, "MIRÁ · ronda " + round);
     lock(true);
     seq.forEach((v, i) =>
-      timers.push(setTimeout(() => pulse(v), 420 + i * 500)),
+      timers.push(playClock.later(() => pulse(v), 420 + i * 500)),
     );
     timers.push(
-      setTimeout(
+      playClock.later(
         () => {
           wrap.dataset.phase = "input";
           phase.textContent = "TU TURNO";
@@ -175,11 +176,11 @@ window.ArcadeGames.simon = function ({ stage, set }) {
       lock(true);
       phase.textContent = "CORRECTO";
       set(round, "¡Correcto! · siguiente ronda");
-      timers.push(setTimeout(next, 650));
+      timers.push(playClock.later(next, 650));
     } else set(round, `TU TURNO · paso ${input.length + 1}/${seq.length}`);
   }
   start.onclick = () => {
-    timers.forEach(clearTimeout);
+    timers.forEach(playClock.cancel);
     timers = [];
     seq = [];
     input = [];
@@ -188,7 +189,7 @@ window.ArcadeGames.simon = function ({ stage, set }) {
     start.disabled = true;
     next();
   };
-  clean = () => timers.forEach(clearTimeout);
+  clean = () => timers.forEach(playClock.cancel);
   set("—", "Tocá Jugar para empezar");
   return clean;
 };
@@ -266,11 +267,11 @@ window.ArcadeGames.rps = function ({ stage, score, status, set }) {
             : "CPU gana el duelo " + cpuWins + " a " + wins,
           true,
         );
-      } else timer = setTimeout(ready, 720);
+      } else timer = playClock.later(ready, 720);
     };
     choices.append(b);
   });
-  clean = () => clearTimeout(timer);
+  clean = () => playClock.cancel(timer);
   set(0, "Primero a 3");
   sync();
   return clean;
@@ -335,7 +336,7 @@ window.ArcadeGames.math = function ({ stage, set }) {
           if (firstTry) pts++;
           [...options.children].forEach((b) => (b.disabled = true));
           set(pts, firstTry ? "¡Correcto! +1" : "¡Correcto! Sin punto");
-          timer = setTimeout(next, 360);
+          timer = playClock.later(next, 360);
         } else {
           firstTry = false;
           btn.disabled = true;
@@ -348,7 +349,7 @@ window.ArcadeGames.math = function ({ stage, set }) {
   }
   clean = () => {
     live = false;
-    clearTimeout(timer);
+    playClock.cancel(timer);
   };
   set(0, "10 preguntas");
   next();
@@ -374,9 +375,9 @@ window.ArcadeGames.reaction = function ({ stage, set }) {
   function arm() {
     paint("waiting", "ESPERÁ…");
     set("—", "Esperá la señal");
-    timer = setTimeout(
+    timer = playClock.later(
       () => {
-        startTime = performance.now();
+        startTime = playClock.now();
         paint("go", "¡AHORA!");
         set("YA", "Tocá ahora");
       },
@@ -385,12 +386,12 @@ window.ArcadeGames.reaction = function ({ stage, set }) {
   }
   b.onclick = () => {
     if (state === "waiting") {
-      clearTimeout(timer);
+      playClock.cancel(timer);
       paint("early", "MUY PRONTO");
       set("—", "Muy pronto · esperá la señal");
-      timer = setTimeout(arm, 900);
+      timer = playClock.later(arm, 900);
     } else if (state === "go") {
-      let ms = Math.round(performance.now() - startTime);
+      let ms = Math.round(playClock.now() - startTime);
       paint("result", ms + " ms");
       set(
         ms + " ms",
@@ -400,7 +401,7 @@ window.ArcadeGames.reaction = function ({ stage, set }) {
       );
     }
   };
-  clean = () => clearTimeout(timer);
+  clean = () => playClock.cancel(timer);
   arm();
   return clean;
 };

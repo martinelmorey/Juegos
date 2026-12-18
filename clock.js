@@ -19,7 +19,63 @@ function fixedLoop(draw, active) {
   function tick(time) {
     if (!active()) return;
     advance(time);
-    if (active()) requestAnimationFrame(tick);
+    if (active()) playClock.frame(tick);
   }
-  requestAnimationFrame(tick);
+  playClock.frame(tick);
 }
+// Only game time stops. Menus, network requests and page animations keep running.
+const playClock = (() => {
+  let frozen = null,
+    offset = 0;
+  const pending = new Set();
+  const now = () => (frozen ?? performance.now()) - offset;
+  function schedule(job) {
+    job.id = setTimeout(
+      () => {
+        if (pending.delete(job)) job.fn();
+      },
+      Math.max(0, job.at - now()),
+    );
+  }
+  function later(fn, delay) {
+    const job = { fn, at: now() + delay };
+    pending.add(job);
+    if (frozen === null) schedule(job);
+    return job;
+  }
+  function cancel(job) {
+    if (pending.delete(job)) clearTimeout(job.id);
+  }
+  function pause() {
+    if (frozen !== null) return;
+    frozen = performance.now();
+    for (const job of pending) clearTimeout(job.id);
+  }
+  function resume() {
+    if (frozen === null) return;
+    offset += performance.now() - frozen;
+    frozen = null;
+    for (const job of pending) schedule(job);
+  }
+  function frame(fn) {
+    const task = {};
+    function tick(time) {
+      if (frozen === null) fn(time - offset);
+      else task.id = requestAnimationFrame(tick);
+    }
+    task.id = requestAnimationFrame(tick);
+    return task;
+  }
+  return {
+    pause,
+    resume,
+    later,
+    cancel,
+    now,
+    frame,
+    cancelFrame: (t) => cancelAnimationFrame(t?.id),
+    get paused() {
+      return frozen !== null;
+    },
+  };
+})();
