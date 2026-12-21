@@ -206,6 +206,7 @@ check(
       }, key);
       await p.click(runner ? "#save-runner" : "#save-score");
       await p.click(".ranking-link");
+      await p.locator("#game-filter optgroup").waitFor({ state: "attached" });
       assert.equal(await p.inputValue("#game-filter"), key);
       assert.equal(await p.getAttribute("#play", "href"), path);
     }

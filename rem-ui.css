@@ -5,7 +5,7 @@
   --rem-dim: #a8bfb0;
   --rem-panel: #101b14;
   --rem-line: #314b3b;
-  --rem-green: #53f58c;
+  --rem-green: #65ffc1;
   --rem-accent: var(--rem-green);
   --rem-field: #07100b;
   --rem-key: #14251b;
@@ -13,12 +13,12 @@
   --rem-radius: 14px;
 }
 :root[data-theme="light"] {
-  --rem-bg: #f6fff9;
-  --rem-ink: #06150b;
-  --rem-dim: #385443;
-  --rem-panel: #e1f4e7;
-  --rem-line: #8ab399;
-  --rem-accent: #00682e;
+  --rem-bg: #f6f4ff;
+  --rem-ink: #201538;
+  --rem-dim: #574c73;
+  --rem-panel: #ebe5ff;
+  --rem-line: #aea1d6;
+  --rem-accent: #006750;
 }
 body[data-ui] {
   background: var(--rem-bg);
@@ -28,7 +28,7 @@ body[data-ui] {
 }
 body[data-ui] .game-first-bar {
   background: var(--rem-bg);
-  border-bottom: 1px solid var(--rem-line);
+  border-bottom: 1px solid transparent;
 }
 body[data-ui]
   .game-first-bar
@@ -161,7 +161,7 @@ body[data-ui][data-game] .game-first-controls #mobile-controls button {
 }
 body[data-ui][data-game] .game-first-controls #mobile-controls {
   grid-template-columns: repeat(3, clamp(48px, 14vw, 62px));
-  gap: 6px;
+  gap: 8px;
 }
 body[data-ui][data-game="pong"] .game-first-controls #mobile-controls {
   grid-template-columns: clamp(74px, 23vw, 106px) !important;
@@ -426,7 +426,7 @@ body[data-ui][data-game] .game-first-shell > header.game-first-bar {
   grid-template-columns: 44px minmax(0, 1fr) auto 44px 44px;
   grid-template-rows: 48px;
   margin: 0;
-  gap: 5px;
+  gap: var(--key-gap);
 }
 body[data-ui][data-game] .game-first-shell > header .game-first-identity h1 {
   font-size: clamp(15px, 4.7vw, 21px);
@@ -688,7 +688,7 @@ body[data-ui] .game-first-stage #stage button:focus-visible {
 @media (min-height: 431px) {
   body[data-ui][data-game] .runner-shell .controls {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: 8px;
   }
   body[data-ui] .runner-shell [data-key="ArrowLeft"] {
     grid-area: 2/1;
@@ -847,14 +847,22 @@ body[data-ui][data-game="snake"] .game-first-stage #stage > canvas {
 }
 #neo-options {
   box-sizing: border-box;
-  width: min(350px, 94vw);
-  padding: 20px;
+  width: min(350px, 100vw - 32px);
+  max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  margin: auto;
+  padding: clamp(14px, 4vw, 20px);
   color: white;
   background: #131026;
   border: 1px solid #9771ff;
   box-shadow: 0 0 42px #9453ff44;
   border-radius: 12px;
   font: 16px system-ui;
+}
+#neo-options[open] {display:grid; gap:10px}
+#neo-options p:empty {display:none}
+@media(max-height: 430px) and (min-width: 500px) {
+  #neo-options[open] {width:min(450px,90vw);grid-template-columns:repeat(2,1fr)}
+  #neo-options :is(h2,p) {grid-column:1/-1}
 }
 #neo-options::backdrop {
   background: #040214c9;
@@ -864,7 +872,7 @@ body[data-ui][data-game="snake"] .game-first-stage #stage > canvas {
   font:
     24px Neo,
     monospace;
-  margin: 0 0 14px;
+  margin: 0 0 4px;
 }
 #neo-options button {
   font: 600 15px system-ui;
@@ -873,8 +881,8 @@ body[data-ui][data-game="snake"] .game-first-stage #stage > canvas {
   border: 1px solid #58457f;
   min-height: 46px;
   width: 100%;
-  margin: 4px 0;
-  border-radius: 8px;
+  margin: 0;
+  border-radius: 12px;
   cursor: pointer;
 }
 #neo-options button[hidden] {
@@ -1083,4 +1091,298 @@ body[data-ui] .ranking-link:not([hidden]) {
   background: #201637;
   font: 700 14px system-ui;
   border-radius: 8px;
+}
+
+/* Mobile cabinet: separate touch targets, with no chrome over the field. */
+body[data-ui][data-game] {
+  --key-edge: color-mix(in srgb, var(--rem-line) 84%, var(--rem-ink));
+  --key-face: linear-gradient(
+    165deg,
+    color-mix(in srgb, var(--rem-panel) 89%, #946aff),
+    var(--rem-panel)
+  );
+  background:
+    radial-gradient(
+      ellipse at top,
+      color-mix(in srgb, var(--rem-bg) 91%, #9362ff),
+      transparent 55%
+    ),
+    var(--rem-bg);
+}
+body[data-ui][data-game] :is(.runner-shell, .game-first-bar) {
+  background: transparent;
+}
+body[data-ui][data-game]
+  .game-first-bar
+  :is(.game-first-back, #theme-toggle, #restart, #pause, #pause-button, #mute) {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--key-face) var(--rem-panel);
+  border: 1px solid var(--key-edge);
+  border-radius: 12px;
+  box-shadow: inset 0 -3px #1006252e;
+}
+body[data-ui][data-game] .game-first-bar .game-first-back {
+  color: var(--rem-accent);
+}
+body[data-ui][data-game]
+  .game-first-bar
+  :is(
+    .game-first-back,
+    #theme-toggle,
+    #restart,
+    #pause,
+    #pause-button,
+    #mute
+  ):active {
+  transform: translateY(2px);
+  background: var(--rem-green);
+  color: #100d26;
+  box-shadow: none;
+}
+body[data-ui][data-game] .game-first-bar .game-first-identity h1 {
+  font-size: clamp(15px, 4.6vw, 20px);
+  line-height: 1.14;
+  font-weight: 800;
+}
+body[data-ui][data-game]
+  .game-first-bar
+  .game-first-identity
+  :is(span, #line-feedback) {
+  max-width: 100%;
+  margin-top: 3px;
+  font: 550 12px/1.18 var(--rem-font);
+  letter-spacing: 0;
+  text-transform: none;
+}
+body[data-ui][data-game] .game-first-bar .game-first-score {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font-variant-numeric: tabular-nums;
+}
+body[data-ui] .game-first-bar .game-first-score small {
+  font: 700 10px/1.1 var(--rem-font);
+  letter-spacing: 0.035em;
+}
+body[data-ui][data-game] .game-first-bar #score {
+  font-size: clamp(15px, 4.4vw, 19px);
+  line-height: 1.15;
+}
+body[data-ui][data-game="rem-runner"] .game-first-bar {
+  grid-template-columns: 44px minmax(0, 1fr) auto repeat(3, 44px);
+}
+body[data-ui][data-game="rem-runner"] .game-first-bar #score {
+  font: 800 13px var(--rem-font);
+}
+body[data-ui][data-game="rem-runner"] .game-first-bar .game-first-identity h1 {
+  font-size: 14px;
+}
+/* On narrow phones the audio toggle is already available in the title menu. */
+@media (max-width: 379px) {
+  body[data-ui][data-game="rem-runner"] .game-first-bar:has(#neo-open) {
+    grid-template-columns: 44px minmax(0, 1fr) auto 44px 44px;
+  }
+  body[data-ui][data-game="rem-runner"] .game-first-bar:has(#neo-open) #mute {
+    display: none;
+  }
+}
+body[data-ui][data-game] .game-first-controls .hint {
+  font: 550 13px/1.38 var(--rem-font);
+  text-wrap: pretty;
+}
+body[data-ui][data-game]
+  :is(.game-first-controls, .board-column, .runner-shell)
+  :is(.mobile-controls, .controls)
+  button {
+  border-radius: 12px;
+  border-color: var(--key-edge);
+  background: var(--key-face) var(--rem-panel);
+  box-shadow:
+    inset 0 -4px #10062540,
+    inset 0 1px #ffffff12;
+}
+body[data-ui][data-game]
+  :is(.board-column, .runner-shell)
+  :is(.mobile-controls, .controls)
+  :is(
+    button[data-action="drop"],
+    button[data-key="KeyX"],
+    button[data-key="ArrowUp"]
+  ),
+body[data-ui][data-game]
+  :is(.game-first-controls, .board-column, .runner-shell)
+  :is(.mobile-controls, .controls)
+  button:is(:active, .rem-held) {
+  background: var(--rem-green);
+  border-color: var(--rem-green);
+  color: #100d26;
+  box-shadow: inset 0 -4px #05856e88;
+}
+body[data-ui][data-game] .game-first-controls #mobile-controls[hidden] {
+  display: none !important;
+}
+body[data-ui][data-game="rem-runner"] .runner-shell .controls {
+  gap: 8px;
+}
+body[data-ui][data-game="tetris"] .board-column > .mobile-controls button {
+  min-height: 44px;
+  height: 48px;
+}
+body[data-ui][data-game="tetris"] .board-wrap,
+body[data-ui][data-game] .game-first-stage #stage > canvas {
+  border-color: #5e478f;
+  background-color: #100d26;
+}
+body[data-ui][data-game="tetris"] .game-first-tetris-panel .label {
+  font: 700 10px/1.3 var(--rem-font);
+  letter-spacing: 0.01em;
+}
+body[data-ui][data-game="rem-runner"]
+  .runner-card
+  :is(.runner-quality, .message) {
+  border: 1px solid #554384;
+  background: #160f31ed;
+  font: 600 12px/1.25 var(--rem-font);
+}
+body[data-ui] .game-first-controls:has(#mobile-controls[hidden]) .hint {
+  text-align: center;
+}
+@media (min-height: 431px) {
+  body[data-ui][data-game] :is(.game-first-shell, .game-card, .runner-shell) {
+    gap: 10px;
+  }
+  body[data-ui][data-game]
+    .game-first-controls
+    #mobile-controls:has(button:nth-child(4)) {
+    grid-template-columns: repeat(3, clamp(48px, 15vw, 72px));
+  }
+  body[data-ui]:is([data-game="breakout"], [data-game="dodge"])
+    .game-first-shell {
+    grid-template-rows: 48px minmax(0, 1fr) 62px;
+  }
+  body[data-ui]:is([data-game="breakout"], [data-game="dodge"])
+    .game-first-controls
+    #mobile-controls {
+    grid-template-columns: repeat(2, clamp(60px, 18vw, 96px)) !important;
+    grid-template-rows: 56px !important;
+  }
+  body[data-ui]:is([data-game="breakout"], [data-game="dodge"])
+    .game-first-controls
+    #mobile-controls
+    button {
+    height: 56px;
+  }
+  body[data-ui]:is(
+      [data-game="breakout"],
+      [data-game="dodge"],
+      [data-game="pong"]
+    )
+    .game-first-stage
+    #stage {
+    padding: 2px;
+  }
+  body[data-ui][data-game="pong"] .game-first-controls #mobile-controls button {
+    grid-column: 1;
+  }
+  body[data-ui][data-game] #stage :is(.memory-grid, .merge-grid) {
+    --board-cell: min(
+      108px,
+      calc((100vw - 2 * var(--frame) - 60px) / 4),
+      calc((100svh - 260px) / 4)
+    );
+  }
+  body[data-ui][data-game] #stage .tic-grid {
+    --tic-cell: min(
+      145px,
+      calc((100vw - 2 * var(--frame) - 52px) / 3),
+      calc((100svh - 210px) / 3)
+    );
+  }
+}
+/* Seven adjacent columns require 308px. Keep the header inset independently. */
+@media (max-width: 338px) and (min-height: 431px) {
+  body[data-ui][data-game="connect"] .game-first-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body[data-ui][data-game="connect"] .game-first-stage {
+    width: 308px;
+    justify-self: center;
+  }
+}
+@media (min-height: 700px) and (orientation: portrait) {
+  body[data-ui][data-game="rem-runner"] .runner-shell,
+  body[data-ui]:is([data-game="merge"], [data-game="maze"], [data-game="pong"])
+    .game-first-shell {
+    grid-template-rows: 48px minmax(0, 1fr) 112px;
+  }
+  body[data-ui][data-game="rem-runner"] .runner-shell .controls,
+  body[data-ui]:is([data-game="merge"], [data-game="maze"], [data-game="pong"])
+    .game-first-controls
+    #mobile-controls {
+    height: 112px;
+    grid-template-rows: repeat(2, 52px) !important;
+  }
+  body[data-ui][data-game="rem-runner"] .runner-shell .controls button,
+  body[data-ui]:is([data-game="merge"], [data-game="maze"], [data-game="pong"])
+    .game-first-controls
+    #mobile-controls
+    button {
+    height: 52px;
+  }
+  body[data-ui][data-game="tetris"] .board-column {
+    grid-template-rows: minmax(0, 1fr) 58px;
+    gap: 12px;
+  }
+  body[data-ui][data-game="tetris"] .board-column > .mobile-controls,
+  body[data-ui][data-game="tetris"] .board-column > .mobile-controls button {
+    height: 58px;
+  }
+}
+@media (max-height: 430px) and (min-width: 500px) {
+  body[data-ui][data-game] :is(.play, .game-shell, .runner-shell) {
+    padding-block: max(6px, env(safe-area-inset-top))
+      max(8px, env(safe-area-inset-bottom)) !important;
+  }
+  body[data-ui][data-game] .game-first-controls #mobile-controls {
+    gap: 8px;
+  }
+  body[data-ui][data-game="rem-runner"] .runner-shell .controls button {
+    height: 100%;
+    min-height: 44px;
+  }
+  body[data-ui][data-game="pong"] .game-first-controls #mobile-controls button {
+    grid-column: 1;
+  }
+}
+body[data-ui] .runner-shell::before {
+  content: none;
+}
+@media (max-width: 379px) {
+  body[data-ui][data-game] .game-first-bar .game-first-identity h1 {
+    font-size: 14px;
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+  body[data-ui][data-game]
+    .game-first-bar
+    .game-first-identity
+    :is(#status, #line-feedback, #level-label) {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    white-space: normal;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.1;
+    margin-top: 2px;
+  }
+}
+/* Even a sub-millisecond transition can leave a frame of stale geometry. */
+@media (prefers-reduced-motion: reduce) {
+  body[data-ui][data-game] * {
+    transition-property: none !important;
+  }
 }

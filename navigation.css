@@ -11,9 +11,9 @@ main {
   margin: 0;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 5px max(8px, env(safe-area-inset-right))
-    calc(5px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  gap: 8px;
+  padding: 7px max(12px, env(safe-area-inset-right))
+    calc(7px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   background: #120e26;
   border-top: 1px solid #4b3771;
   box-shadow: 0 -5px 20px #08061b80;
@@ -38,6 +38,7 @@ main {
 .app-nav a:hover {
   color: #65ffc1;
   background: #272047;
+  box-shadow: inset 0 0 0 1px #554480;
 }
 .app-nav a[aria-current] svg {
   filter: drop-shadow(0 0 6px #64ffc266);
@@ -52,7 +53,7 @@ main {
   min-height: 46px;
   padding: 0 16px;
   border-radius: 10px;
-  font: 700 15px system-ui;
+  font: 700 16px system-ui;
   border: 1px solid #57447d;
   background: #251d42;
   color: white;
@@ -127,6 +128,13 @@ main {
     monospace;
   color: #71ffcd;
   margin-bottom: 8px;
+}
+@media (max-height: 430px) and (max-width: 759px) {
+  .app-nav a {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 44px;
+  }
 }
 @media (min-width: 760px) {
   .app-nav {

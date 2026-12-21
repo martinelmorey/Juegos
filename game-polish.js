@@ -37,6 +37,13 @@
   open.setAttribute("aria-label", open.title);
   open.setAttribute("aria-haspopup", "dialog");
   $(".game-first-identity").append(open);
+  // Narrow Runner headers keep the audio action in this menu only.
+  if (game === "rem_runner" && muted) {
+    const compact = matchMedia("(max-width: 379px)");
+    const syncMute = () => { muted.hidden = compact.matches; };
+    compact.addEventListener("change", syncMute);
+    syncMute();
+  }
   const audio = $("#neo-sound"),
     vibration = $("#neo-haptic"),
     full = $("#neo-full");

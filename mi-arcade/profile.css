@@ -27,9 +27,14 @@ legend {
   margin-bottom: 8px;
 }
 #avatars {
-  display: flex;
-  gap: clamp(4px, 2vw, 12px);
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(44px, 62px));
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  #avatars {
+    grid-template-columns: repeat(8, minmax(44px, 62px));
+  }
 }
 #avatars label {
   position: relative;
@@ -46,7 +51,8 @@ legend {
 }
 #avatars img {
   display: block;
-  width: clamp(44px, 14vw, 62px);
+  width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: contain;
   background: #100d24;

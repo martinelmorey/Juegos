@@ -207,7 +207,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
   court.addEventListener("pointermove", (e) => {
     if (court.hasPointerCapture(e.pointerId)) follow(e);
   });
-  set("0 — 0", "Saque neón · primero a 7");
+  set("0 — 0", "Saque · a 7");
   sync();
   const kd = (e) => {
       if (!live) return;
@@ -382,7 +382,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
     board.dataset.lives = lives;
     board.dataset.remaining = br.filter((v) => v.on).length;
   };
-  function ready(message = "Tocá o arrastrá para lanzar") {
+  function ready(message = "Tocá para lanzar") {
     running = false;
     ball = {
       x: pad + 45,
@@ -390,7 +390,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
       dx: (Math.random() > 0.5 ? 1 : -1) * 4,
       dy: -5.4,
     };
-    set(pts, "Vidas " + lives + " · " + message);
+    set(pts, lives + (lives === 1 ? " vida · " : " vidas · ") + message);
     sync();
   }
   function pointer(e) {
@@ -484,7 +484,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
           live = false;
           running = false;
           set(pts, "Sin vidas · reiniciá", true);
-        } else ready("Perdiste una pelota · tocá para lanzar");
+        } else ready("Nuevo saque");
       }
       if (!br.some((v) => v.on)) {
         live = false;
