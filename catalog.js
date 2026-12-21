@@ -21,9 +21,11 @@ for (const [key, title, group, copy] of games) {
   tile.dataset.id = key;
   a.href = gamePath(key);
   a.innerHTML = `<div class="scene"><img alt="" src="assets/neo/${key}.png"></div><strong>${title}</strong><small>${copy}</small>`;
-  const best = ArcadeScores.personal(key);
-  if (best !== null)
-    a.lastChild.textContent = "Mejor: " + ArcadeScores.format(key, best);
+  ArcadeScores.ready.then(() => {
+    const best = ArcadeScores.personal(key);
+    if (best !== null)
+      a.lastChild.textContent = "Mejor: " + ArcadeScores.format(key, best);
+  });
   star.setAttribute("aria-label", "Favorito: " + title);
 
   star.onclick = () => {

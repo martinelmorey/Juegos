@@ -39,6 +39,10 @@
   link.textContent = "Ver ranking del juego →";
   link.hidden = true;
   note.after(link);
+  ArcadeScores.ready.then(() => {
+    if (!name.value && ArcadeScores.account?.alias)
+      name.value = ArcadeScores.account.alias;
+  });
   name.value = read("arcade-player-name") || "";
   note.setAttribute("role", "status");
   const list = root.querySelector("#game-records"),
@@ -56,9 +60,12 @@
     button.disabled = false;
     note.textContent =
       "Tu resultado: " + format(game, ArcadeScores.current.score);
+    if (ArcadeScores.current.earned) note.textContent += " · +20 XP";
     const best = personal(game);
     if (best !== null)
-      note.textContent += " · Mejor local: " + format(game, best);
+      note.textContent +=
+        (ArcadeScores.cloud ? " · Mejor de cuenta: " : " · Mejor local: ") +
+        format(game, best);
     load();
   }
   window.addEventListener("runend", reset);

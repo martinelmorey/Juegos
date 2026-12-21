@@ -16,7 +16,7 @@
   async function load() {
     const request = ++generation;
     const game = filter.value;
-    const alias = ArcadeScores.read("arcade-player-name");
+
     $("#play").href = game ? gamePath(game) : "/#catalogo";
     $("#rules").textContent = !game
       ? "Este mes · Se suma tu mejor puntaje de cada juego."
@@ -30,22 +30,39 @@
     $("#retry").hidden = true;
     standing.textContent = "Cargando posiciones…";
     try {
-      const rows = await ArcadeScores.ranking(game, 20);
+      const [rows] = await Promise.all([
+        ArcadeScores.ranking(game, 20),
+        ArcadeScores.ready,
+      ]);
+      const alias = ArcadeScores.read("arcade-player-name");
       if (request !== generation) return;
-      const index = rows.findIndex((r) => r.player_name === alias);
+      const index = rows.findIndex((r) =>
+        ArcadeScores.cloud
+          ? !!r.player_ref && r.player_ref === ArcadeScores.account?.ref
+          : !r.player_ref && r.player_name === alias,
+      );
+      const identity = ArcadeScores.cloud ? "Tu cuenta" : "Tu alias";
       standing.textContent = !rows.length
         ? "Sin récords todavía. ¡Sumá el primero!"
-        : !alias
+        : !alias && !ArcadeScores.account
           ? ""
           : index === -1
-            ? "Tu alias no figura en este Top 20."
-            : `Tu alias · ${alias} ocupa el puesto ${index + 1}`;
+            ? `${identity} no figura en este Top 20.`
+            : `${identity} · ${rows[index].player_name} ocupa el puesto ${index + 1}`;
       results.classList.toggle("podium", rows.length >= 3);
       rows.forEach((row, i) => {
         const item = document.createElement("li");
         if (index === i) item.classList.add("mine");
         const rank = text("span", i + 1);
-        const name = text("b", row.player_name);
+        const duplicate = rows.some(
+          (other) => other !== row && other.player_name === row.player_name,
+        );
+        const tag = duplicate
+          ? row.player_ref
+            ? " #" + row.player_ref.slice(0, 5)
+            : " · Invitado"
+          : "";
+        const name = text("b", row.player_name + tag);
         const score = text(
           "strong",
           game

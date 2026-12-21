@@ -1,5 +1,6 @@
 (() => {
   const $ = (selector) => document.querySelector(selector);
+  if (new URLSearchParams(location.search).has("perfil")) return;
   const form = $("#profile-form");
   function sprite(id) {
     const image = new Image();
@@ -40,11 +41,65 @@
     }
   }
   function refresh() {
+    const data = ArcadeScores.progress();
+    const name = ArcadeScores.read("arcade-player-name");
+    renderProgress({
+      played: data.played,
+      alias: name,
+      avatar: ArcadeScores.read("rem-avatar"),
+    });
+    for (const [i, input] of [...form.elements.avatar].entries()) {
+      const required = (i - 4) * 5;
+      input.disabled = data.played < required;
+      input.parentElement.dataset.locked = input.disabled
+        ? "Nv. " + (i - 3)
+        : "";
+      input.parentElement.title = input.disabled
+        ? `Se desbloquea en el nivel ${i - 3}`
+        : input.getAttribute("aria-label");
+    }
+    $("#history").replaceChildren();
+    for (const item of data.history) {
+      const game = games.find(([id]) => id === item?.game);
+      if (
+        !game ||
+        !Number.isSafeInteger(item.score) ||
+        !Number.isFinite(Date.parse(item.at))
+      )
+        continue;
+      const link = document.createElement("a"),
+        label = document.createElement("div"),
+        date = document.createElement("small"),
+        score = document.createElement("span");
+      link.href = gamePath(item.game);
+      label.textContent = game[1];
+      date.textContent = new Date(item.at).toLocaleString("es-UY", {
+        dateStyle: "short",
+        timeStyle: "short",
+      });
+      label.append(date);
+      score.textContent = ArcadeScores.format(item.game, item.score);
+      link.append(sprite(item.game), label, score);
+      $("#history").append(link);
+    }
+    if (!$("#history").children.length)
+      $("#history").textContent = "Tus últimas 20 partidas van a aparecer acá.";
+    if (ArcadeScores.account) {
+      $("#sharing").hidden = false;
+      $("#shared").checked = data.shared;
+      $("#card-link").hidden = !data.shared;
+      $("#card-link").href =
+        "/mi-arcade/?perfil=" + encodeURIComponent(data.ref);
+      $("#feedback").textContent =
+        "Guardá los cambios para actualizar tu perfil. Tus marcas del ranking siguen siendo públicas.";
+    }
     $("#alias").value = ArcadeScores.read("arcade-player-name") || "";
     const chosen = ArcadeScores.read("rem-avatar");
-    form.elements.avatar.value = avatarKeys.includes(chosen)
-      ? chosen
-      : avatarKeys[0];
+    form.elements.avatar.value =
+      avatarKeys.includes(chosen) &&
+      !form.elements.avatar[avatarKeys.indexOf(chosen)].disabled
+        ? chosen
+        : avatarKeys[0];
     collection(
       "#stars",
       list("rem-stars"),
@@ -63,11 +118,30 @@
       "Al terminar una partida, guardá el puntaje para ver tu mejor marca.",
     );
   }
-  form.onsubmit = (event) => {
+  form.onsubmit = async (event) => {
     event.preventDefault();
     const name = $("#alias").value.trim().toUpperCase();
     if (name.length < 2 || name.length > 16 || /[\x00-\x1f]/.test(name)) {
       $("#feedback").textContent = "Usá entre 2 y 16 caracteres.";
+      return;
+    }
+    if (ArcadeScores.cloud) {
+      const button = form.querySelector("button");
+      button.disabled = true;
+      try {
+        await ArcadeScores.sync({
+          nickname: name,
+          sprite: form.elements.avatar.value,
+          visible: $("#shared").checked,
+        });
+        refresh();
+        $("#feedback").textContent = "Perfil sincronizado.";
+      } catch {
+        $("#feedback").textContent =
+          "No se pudo sincronizar. Volvé a intentar.";
+      } finally {
+        button.disabled = false;
+      }
       return;
     }
     try {
@@ -75,6 +149,7 @@
       localStorage.setItem("rem-avatar", form.elements.avatar.value);
       $("#alias").value = name;
       window.dispatchEvent(new Event("profilechange"));
+      refresh();
       $("#feedback").textContent =
         "Perfil guardado en este navegador. Los récords anteriores no cambian de alias.";
     } catch {
@@ -82,8 +157,10 @@
         "No se pudo guardar. Revisá los permisos de almacenamiento.";
     }
   };
-  refresh();
+  ArcadeScores.ready.then((ok) => {
+    if (ok) refresh();
+  });
   window.addEventListener("pageshow", (event) => {
-    if (event.persisted) refresh();
+    if (event.persisted) location.reload();
   });
 })();

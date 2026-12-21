@@ -597,6 +597,9 @@ rankingLink.href = '/ranking/?juego=rem_runner';
 rankingLink.textContent = 'Ver ranking del juego →';
 rankingLink.hidden = true;
 saveRunner.after(rankingLink);
+ArcadeScores.ready.then(() => {
+  if (!nameEl.value && ArcadeScores.account?.alias) nameEl.value = ArcadeScores.account.alias;
+});
 nameEl.value = ArcadeScores.read('arcade-player-name') || '';
 saveRunner.onclick = async () => {
   saveRunner.disabled = true;

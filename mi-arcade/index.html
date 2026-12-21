@@ -19,47 +19,96 @@
         <b>REM<span> / </span>ARCADE</b>
       </header>
       <section class="banner">
-        <small>JUGADOR 01</small>
+        <small id="mode">INVITADO</small>
         <h1>Mi Arcade</h1>
       </section>
-      <form id="profile-form">
-        <label for="alias">Tu alias</label>
-        <div class="identity">
-          <input
-            id="alias"
-            autocomplete="nickname"
-            placeholder="Tu nombre"
-            minlength="2"
-            maxlength="16"
-            required
-          /><button>Guardar</button>
+      <section id="progress" aria-label="Progreso" hidden>
+        <img id="portrait" alt="" width="66" height="60" />
+        <div>
+          <h2 id="player"></h2>
+          <div class="stats"><b id="level"></b><span id="xp"></span></div>
+          <progress
+            id="meter"
+            max="100"
+            value="0"
+            aria-label="Progreso al siguiente nivel"
+          ></progress>
+          <p id="next"></p>
         </div>
-        <fieldset>
-          <legend>Elegí tu avatar</legend>
-          <div id="avatars"></div>
-        </fieldset>
-        <p id="feedback" role="status">
-          Tus datos quedan en este navegador. Solo publicás tu alias al guardar
-          un puntaje en un juego.
-        </p>
-      </form>
-      <section>
-        <h2>Favoritos</h2>
-        <div id="stars" class="collection"></div>
       </section>
-      <section>
-        <h2>Recientes</h2>
-        <div id="recent-games" class="collection"></div>
-      </section>
-      <section>
-        <h2>Mis récords</h2>
-        <div id="bests" class="collection"></div>
-      </section>
+      <p id="progress-tip"></p>
+      <div id="local-area">
+        <details id="login" hidden>
+          <summary>Sincronizar mi progreso</summary>
+          <p>
+            Entrá o creá tu cuenta. Los resultados de invitado quedan en este
+            navegador y no se transfieren.
+          </p>
+          <button id="google" type="button" hidden>Continuar con Google</button>
+          <form id="email-login">
+            <label for="email">Correo electrónico</label
+            ><input
+              type="email"
+              id="email"
+              autocomplete="email"
+              required
+              placeholder="nombre@correo.com"
+            /><button>Recibir enlace de acceso</button>
+          </form>
+        </details>
+        <button type="button" id="logout" hidden>Cerrar sesión</button>
+        <p id="auth-note" role="status"></p>
+        <form id="profile-form" hidden>
+          <label for="alias">Tu alias</label>
+          <div class="identity">
+            <input
+              id="alias"
+              autocomplete="nickname"
+              placeholder="Tu nombre"
+              minlength="2"
+              maxlength="16"
+              required
+            /><button>Guardar</button>
+          </div>
+          <fieldset>
+            <legend>Elegí tu avatar</legend>
+            <div id="avatars"></div>
+            <p>Desbloqueá un avatar en los niveles 2, 3 y 4.</p>
+          </fieldset>
+          <label id="sharing" hidden
+            ><input type="checkbox" id="shared" />Perfil público: compartir
+            alias, avatar, nivel y cantidad de partidas</label
+          >
+          <a id="card-link" class="hub-link" hidden>Ver mi perfil público →</a>
+          <p id="feedback" role="status">
+            Tus datos quedan en este navegador. Solo publicás tu alias al
+            guardar un puntaje en un juego.
+          </p>
+        </form>
+        <section>
+          <h2>Historial</h2>
+          <div class="collection" id="history"></div>
+        </section>
+        <section>
+          <h2>Favoritos</h2>
+          <div id="stars" class="collection"></div>
+        </section>
+        <section>
+          <h2>Recientes</h2>
+          <div id="recent-games" class="collection"></div>
+        </section>
+        <section>
+          <h2>Mis récords</h2>
+          <div id="bests" class="collection"></div>
+        </section>
+      </div>
       <a class="hub-link" href="/#catalogo">Explorar juegos →</a>
     </main>
+    <script src="/supabase-config.js"></script>
     <script src="/scores.js"></script>
     <script src="/games-catalog.js"></script>
     <script src="/navigation.js"></script>
+    <script src="/mi-arcade/account.js"></script>
     <script src="/mi-arcade/profile.js"></script>
   </body>
 </html>

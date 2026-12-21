@@ -30,4 +30,13 @@ function gamePath(key) {
   return "/game.html?game=" + key;
 }
 
-const avatarKeys = ["snake", "rem_runner", "dodge", "maze", "whack"];
+const avatarKeys = [
+  "snake",
+  "rem_runner",
+  "dodge",
+  "maze",
+  "whack",
+  "tetris",
+  "pong",
+  "simon",
+];

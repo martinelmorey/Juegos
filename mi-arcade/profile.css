@@ -97,3 +97,138 @@ legend {
 .collection p {
   margin: 0;
 }
+.hub #progress {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid #7056b5;
+  border-radius: 16px;
+  background:
+    radial-gradient(circle at 10% 100%, #4a2b7c, transparent 47%), #1e163c;
+}
+#portrait {
+  object-fit: contain;
+  filter: drop-shadow(0 4px #10082d);
+}
+#player {
+  overflow-wrap: anywhere;
+  color: #fff;
+  line-height: 1.2;
+}
+.stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  font-size: 14px;
+}
+.stats span {
+  color: #ffdf75;
+  font-weight: bold;
+}
+#meter {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 10px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #100a24;
+  accent-color: #65ffc1;
+}
+#meter::-webkit-progress-bar {
+  background: #100a24;
+}
+#meter::-webkit-progress-value {
+  background: repeating-linear-gradient(
+    90deg,
+    #6dffce 0 12px,
+    #38c7a0 12px 14px
+  );
+}
+#next {
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+#login {
+  padding: 0 14px;
+  background: #201735;
+  border-radius: 12px;
+  border: 1px solid #664587;
+  margin: 12px 0;
+}
+#login summary {
+  cursor: pointer;
+  padding: 14px 0;
+  color: #6bffd2;
+  font-weight: bold;
+}
+#email-login {
+  display: grid;
+  gap: 10px;
+  padding: 12px 0;
+}
+#email-login input {
+  width: 100%;
+  font-size: 16px;
+}
+#sharing {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  margin: 10px 0;
+}
+#sharing input {
+  min-width: 22px;
+  accent-color: #65ffc1;
+}
+#logout {
+  background: #362450;
+  box-shadow: none;
+  color: #fff;
+}
+#avatars label[data-locked]:not([data-locked=""]) img {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+#avatars label[data-locked]:not([data-locked=""])::after {
+  content: attr(data-locked);
+  position: absolute;
+  inset: auto 0 0;
+  background: #100b29de;
+  color: #ffe87c;
+  text-align: center;
+  font-size: 12px;
+  pointer-events: none;
+}
+#history {
+  max-height: 310px;
+  overflow: auto;
+  font-size: 14px;
+  color: #d4cbe9;
+}
+#history small {
+  display: block;
+  font-size: 11px;
+  margin-top: 4px;
+}
+@media (max-width: 360px) {
+  .hub #progress {
+    gap: 8px;
+    padding: 12px;
+  }
+  #portrait {
+    width: 48px;
+  }
+  .collection a {
+    gap: 7px;
+    padding: 9px;
+  }
+}
