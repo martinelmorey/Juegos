@@ -428,9 +428,6 @@ body[data-ui][data-game] .game-first-shell > header.game-first-bar {
   margin: 0;
   gap: var(--key-gap);
 }
-body[data-ui][data-game] .game-first-shell > header .game-first-identity h1 {
-  font-size: clamp(15px, 4.7vw, 21px);
-}
 body[data-ui][data-game] .game-first-bar :is(button, .game-first-back) {
   width: 44px;
   height: 44px;
@@ -1385,4 +1382,93 @@ body[data-ui] .runner-shell::before {
   body[data-ui][data-game] * {
     transition-property: none !important;
   }
+}
+
+/* Cabinet accents follow the game art; mint stays reserved for play actions. */
+body:is([data-game="breakout"], [data-game="maze"], [data-game="math"], [data-game="rps"]) {
+  --cabinet: #ffda79;
+  --cabinet-light: #874800;
+}
+body:is([data-game="rem-runner"], [data-game="tic"], [data-game="reaction"], [data-game="whack"]) {
+  --cabinet: #ff92bf;
+  --cabinet-light: #a01958;
+}
+body:is([data-game="tetris"], [data-game="dodge"], [data-game="memory"], [data-game="pong"]) {
+  --cabinet: #86e4ff;
+  --cabinet-light: #005e85;
+}
+body[data-ui][data-game] { --rem-accent: var(--cabinet, #65ffc1); }
+:root[data-theme="light"] body[data-ui][data-game] {
+  --rem-accent: var(--cabinet-light, #006750);
+}
+body[data-ui][data-game] .game-first-bar #score { color: var(--rem-accent); }
+body[data-ui][data-game] .game-first-controls .hint { text-wrap: balance; }
+@media (max-width: 359px) {
+  body[data-ui][data-game] .game-first-bar .game-first-identity h1 {
+    font-size: clamp(13px, 4vw, 14px);
+  }
+  body[data-ui][data-game] .game-first-bar #score {
+    font: 800 14px/1.15 var(--rem-font);
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+  }
+  body[data-ui][data-game] .game-first-bar .game-first-score small {
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  body[data-ui][data-game] .game-first-bar .game-first-identity h1::before {
+    width: 7px;
+    border-width: 2px;
+    margin-right: 4px;
+  }
+}
+/* Reserve one line even for “12 × 12 = ?” in the pixel font. */
+#stage .math-wrap { container-type: inline-size; }
+#stage .math-wrap .math-question {
+  font-size: clamp(18px, 9cqw, 40px);
+  white-space: nowrap;
+  padding-inline: 4px;
+}
+#stage .math-option[data-state="wrong"] {
+  color: #ffb8d2 !important;
+  border-color: #ef709d;
+  opacity: 1;
+}
+#stage .rps-result { border-color: #65508e; }
+#stage .connect-cell.last-move:not(.winner) {
+  outline: 2px solid #ffdf82;
+  outline-offset: -4px;
+}
+/* Boards are rebuilt each turn. Keep existing pieces still. */
+#stage :is(.tic-cell, .connect-cell, .tile) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  #stage :is(.tic-cell.last-move, .tile.new-tile, .math-option:disabled[data-correct="true"],
+    .rps-wrap[data-phase="reveal"] .rps-cpu, .memory-card.done) {
+    animation: cabinet-confirm 185ms ease-out;
+  }
+  #stage .connect-cell.last-move { animation: cabinet-land 210ms ease-out; }
+  #stage .memory-card.open { animation: cabinet-turn 155ms ease-out; }
+  #neo-options[open] { animation: cabinet-confirm 150ms ease-out; }
+  body[data-ui][data-game] :is(.mobile-controls, .controls, .game-first-bar) :is(button, a):not(#neo-open) {
+    transition: transform 95ms ease-out, box-shadow 110ms ease-out;
+  }
+  body[data-ui][data-game] :is(.mobile-controls, .controls) button:is(:active, .rem-held) {
+    transform: translateY(2px);
+    transition-duration: 40ms;
+  }
+}
+@keyframes cabinet-confirm {
+  from { scale: .92; }
+  65% { scale: 1.025; }
+  to { scale: 1; }
+}
+@keyframes cabinet-land {
+  from { translate: 0 -75%; }
+  70% { translate: 0 5%; }
+  to { translate: 0 0; }
+}
+@keyframes cabinet-turn {
+  from { rotate: y 68deg; }
+  to { rotate: y 0deg; }
 }

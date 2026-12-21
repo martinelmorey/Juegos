@@ -137,3 +137,40 @@ test("Neo: long status stays clear of the score on small screens", () =>
       assert.ok(clear, game);
     }
   }));
+
+test("Neo: compact titles and two-digit equations fit without truncation", () =>
+  check(async (p, url) => {
+    await p.setViewportSize({ width: 320, height: 568 });
+    for (const route of require("./routes").routes.slice(1)) {
+      await p.goto(url + route.path);
+      await p.evaluate(() => document.fonts.ready);
+      assert.ok(await p.locator(".game-first-identity h1").evaluate(
+        (h) => h.scrollWidth <= h.clientWidth,
+      ), route.name);
+      if (route.name === "math") {
+        assert.ok(await p.locator(".math-question").evaluate((q) => {
+          q.textContent = "12 × 12 = ?";
+          const text = document.createRange();
+          text.selectNodeContents(q);
+          return text.getClientRects().length === 1 && q.scrollWidth <= q.clientWidth;
+        }));
+      }
+    }
+  }));
+
+test("Neo: only the latest move animates, and reduced motion keeps it still", () =>
+  check(async (p, url) => {
+    for (const game of ["tic", "connect"]) {
+      await p.goto(`${url}/game.html?game=${game}`);
+      await p.locator(game === "tic" ? ".tic-cell" : ".connect-drop").first().tap();
+      await p.waitForSelector(".p2.last-move");
+      const animation = (selector) => p.locator(selector).evaluate(
+        (cell) => getComputedStyle(cell).animationName,
+      );
+      assert.equal(await animation(".p2"), "none");
+      await p.emulateMedia({ reducedMotion: "no-preference" });
+      assert.equal(await animation(".p1"), "none");
+      assert.equal(await animation(".p2"), game === "tic" ? "cabinet-confirm" : "cabinet-land");
+      await p.emulateMedia({ reducedMotion: "reduce" });
+    }
+  }));

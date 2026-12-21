@@ -87,11 +87,11 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   grid.dataset.phase = "playing";
   grid.setAttribute("role", "grid");
   stage.append(grid);
+  let spawned;
   function add() {
     let empty = a.map((v, i) => (v ? null : i)).filter((v) => v !== null);
-    if (empty.length)
-      a[empty[Math.floor(Math.random() * empty.length)]] =
-        Math.random() < 0.9 ? 2 : 4;
+    spawned = empty[Math.floor(Math.random() * empty.length)];
+    if (spawned !== undefined) a[spawned] = Math.random() < 0.9 ? 2 : 4;
   }
   function canMove() {
     if (a.includes(0)) return true;
@@ -105,12 +105,14 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   }
   add();
   add();
+  spawned = undefined;
   function draw(message = "Uní las fichas") {
     grid.innerHTML = "";
     a.forEach((v, i) => {
       let d = document.createElement("div");
       d.className = "tile";
       d.dataset.v = v;
+      if (i === spawned) d.classList.add("new-tile");
       d.setAttribute("role", "gridcell");
       d.setAttribute("aria-label", v ? `Ficha ${v}` : "Casilla vacía");
       d.textContent = v || "";
@@ -147,7 +149,7 @@ window.ArcadeGames.merge = function ({ stage, set }) {
     grid.dataset.lastInput = input;
     if (changed) {
       add();
-      draw("Movimiento " + dir);
+      draw({ left: "Izquierda", right: "Derecha", up: "Arriba", down: "Abajo" }[dir]);
       if (a.includes(2048)) {
         live = false;
         grid.dataset.phase = "complete";
@@ -222,6 +224,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
   let grid = document.createElement("div");
   grid.className = "tic-grid";
   grid.setAttribute("role", "grid");
+  let lastMove;
   stage.append(grid);
   set("VOS", "Turno X");
   function draw() {
@@ -239,6 +242,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
         "aria-label",
         `Casilla ${i + 1}, ${v === 1 ? "X" : v === 2 ? "O" : "vacía"}`,
       );
+      if (i === lastMove) b.classList.add("last-move");
       b.disabled = over || turn !== 1 || Boolean(v);
       b.onclick = () => play(i);
       grid.append(b);
@@ -276,6 +280,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
     let i = findWin(2);
     if (i < 0) i = findWin(1);
     if (i < 0) i = empty[Math.floor(Math.random() * empty.length)];
+    lastMove = i;
     board[i] = 2;
     after(2);
   }
@@ -297,6 +302,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
   }
   function play(i) {
     if (over || turn !== 1 || board[i]) return;
+    lastMove = i;
     board[i] = 1;
     after(1);
     if (!over) pending = playClock.later(cpu, 300);
@@ -321,12 +327,14 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
   g.className = "connect-grid";
   g.setAttribute("role", "grid");
   wrap.append(drops, g);
+  let lastMove;
   stage.append(wrap);
   set("VOS", "Turno verde");
   function place(col, p) {
     for (let y = 5; y >= 0; y--) {
       let i = y * 7 + col;
       if (!a[i]) {
+        lastMove = i;
         a[i] = p;
         return true;
       }
@@ -356,6 +364,7 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
         "connect-cell " +
         (v === 1 ? "p1" : v === 2 ? "p2" : "") +
         (winning.includes(i) ? " winner" : "");
+      if (i === lastMove) cell.classList.add("last-move");
       cell.setAttribute("role", "gridcell");
       cell.setAttribute(
         "aria-label",

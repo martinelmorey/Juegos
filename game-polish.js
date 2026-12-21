@@ -242,7 +242,8 @@
   banner.setAttribute("role", "status");
   document.body.append(banner);
   let last = 0,
-    prev = parseInt(score.textContent) || 0,
+    previousLabel = score.textContent,
+    prev = parseInt(previousLabel) || 0,
     hide;
   function burst(count) {
     if (motion.matches || !Element.prototype.animate) return;
@@ -269,9 +270,19 @@
     }
   }
   new MutationObserver(() => {
-    const next = parseInt(score.textContent) || 0;
+    const label = score.textContent;
+    if (label === previousLabel) return;
+    previousLabel = label;
+    // Telemetry ticks should never pulse the header on every frame.
+    if (!motion.matches && game !== "maze" && game !== "dodge")
+      score.animate?.(
+        [{ scale: "1" }, { scale: "1.09" }, { scale: "1" }],
+        { duration: 180, easing: "ease-out" },
+      );
+    const next = parseInt(label) || 0;
     if (
       next > prev &&
+      (game !== "dodge" || Math.floor(next / 100) > Math.floor(prev / 100)) &&
       !["memory", "maze", "reaction", "simon"].includes(game) &&
       !ArcadeScores.current?.done &&
       performance.now() - last > 400

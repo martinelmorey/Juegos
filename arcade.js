@@ -127,28 +127,18 @@
   const set = (n, s, terminal = false, result = n, victory = false) => {
     if (terminal) ArcadeScores.finish(result, victory);
     else ArcadeScores.resume();
-    score.textContent = n;
-    status.textContent = s;
+    const changedScore = score.textContent !== String(n);
+    const changedStatus = status.textContent !== s;
+    if (changedScore) score.textContent = n;
+    if (changedStatus) status.textContent = s;
     document.body.classList.toggle("game-over", terminal);
     if (recordsToggle) recordsToggle.hidden = !terminal;
     if (!terminal) document.body.classList.remove("records-open");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (score.animate)
-      score.animate(
-        [
-          { transform: "scale(1)" },
-          { transform: "scale(1.18)" },
-          { transform: "scale(1)" },
-        ],
-        { duration: 220, easing: "ease-out" },
-      );
-    if (status.animate)
-      status.animate(
-        [
-          { opacity: 0.35, transform: "translateY(3px)" },
-          { opacity: 1, transform: "translateY(0)" },
-        ],
-        { duration: 180, easing: "ease-out" },
+    if (changedStatus)
+      status.animate?.(
+        [{ opacity: 0.78 }, { opacity: 1 }],
+        { duration: 140, easing: "ease-out" },
       );
   };
   const buttonMap = {
