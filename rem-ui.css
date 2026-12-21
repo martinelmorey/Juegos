@@ -69,10 +69,10 @@ body[data-ui] .game-first-stage #stage,
 body[data-ui][data-game] .runner-card,
 body[data-ui][data-game] .game-first-stage {
   background:
-    radial-gradient(ellipse at 50% 50%, #10352180, transparent 74%),
-    radial-gradient(#24523865 1px, transparent 1px) 0 0/18px 18px,
-    var(--rem-field);
-  box-shadow: inset 0 0 0 1px #25422f;
+    radial-gradient(ellipse at 50% 50%, #45267880, transparent 74%),
+    radial-gradient(#845ad165 1px, transparent 1px) 0 0/18px 18px,
+    #100d26;
+  box-shadow: inset 0 0 0 1px #4c367e;
   border-radius: 18px;
   color: #fff;
 }
@@ -223,11 +223,11 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
     .rps-wrap,
     .math-wrap
   ) {
-  background: #0c1911;
+  background: #15102e;
   border: 0;
   border-radius: 18px;
   box-shadow:
-    0 0 0 1px #295039,
+    0 0 0 1px #7556ba,
     0 12px 32px #0004;
   animation: none !important;
 }
@@ -242,10 +242,10 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
     .hole,
     .connect-drop
   ) {
-  background: var(--rem-key) !important;
-  border: 1px solid #385e45;
-  border-radius: 12px !important;
-  box-shadow: none !important;
+  background: linear-gradient(#352657, #211942) !important;
+  border: 1px solid #614a99;
+  border-radius: 8px !important;
+  box-shadow: inset 0 -4px #10092d66, inset 0 2px #ffffff14 !important;
   color: #fff !important;
   text-shadow: none;
   font-family: var(--rem-font);
@@ -253,7 +253,7 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
 #stage .memory-card[data-state="hidden"] {
   position: relative;
   color: transparent !important;
-  background: linear-gradient(135deg, #143d24, #0e2819) !important;
+  background: linear-gradient(135deg, #553696, #241846) !important;
 }
 #stage .memory-card::before {
   content: none;
@@ -274,25 +274,25 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
 }
 #stage .memory-card.done,
 #stage .tile[data-v="4"] {
-  background: #a3fac0 !important;
+  background: #65ffcd !important;
   color: #082513 !important;
 }
 #stage .tile:not([data-v="0"]):not([data-v="2"]):not([data-v="4"]) {
-  background: var(--rem-green) !important;
+  background: #ffe378 !important;
   color: #07140b !important;
 }
 #stage
   .merge-grid
   .tile:is([data-v="16"], [data-v="64"], [data-v="256"], [data-v="1024"]) {
-  background: #096332 !important;
+  background: #8146d6 !important;
   color: white !important;
 }
 #stage
   .merge-grid
   .tile:is([data-v="32"], [data-v="128"], [data-v="512"], [data-v="2048"]) {
-  background: #103c21 !important;
-  color: var(--rem-green) !important;
-  border-color: var(--rem-green);
+  background: #ff85ae !important;
+  color: #160d2f !important;
+  border-color: #ffb6cf;
 }
 #stage .tic-cell {
   opacity: 1;
@@ -301,8 +301,8 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   color: var(--rem-green) !important;
 }
 #stage .connect-cell {
-  background: #030805;
-  border: 4px solid #163620;
+  background: #0c0820;
+  border: 4px solid #4e3983;
   box-shadow: none;
   border-radius: 50%;
 }
@@ -313,7 +313,7 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   background: #fff;
   box-shadow:
     inset 0 0 0 5px #fff,
-    inset 0 0 0 8px #14251b;
+    inset 0 0 0 8px #583498;
 }
 #stage .connect-drop {
   color: var(--rem-green) !important;
@@ -329,13 +329,23 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   opacity: 1;
   filter: none;
 }
-#stage .simon-pad:nth-child(2),
-#stage .simon-pad:nth-child(3) {
-  background: #224832 !important;
+#stage .simon-pad:nth-child(1) { --pad: #63ffc6; }
+#stage .simon-pad:nth-child(2) { --pad: #ff74a9; }
+#stage .simon-pad:nth-child(3) { --pad: #ffcd64; }
+#stage .simon-pad:nth-child(4) { --pad: #69cfff; }
+#stage .simon-pad:not(.active) {
+  background: color-mix(in srgb, var(--pad) 18%, #14102a) !important;
+  border-color: var(--pad);
+  color: var(--pad) !important;
+  font-family: Neo, monospace;
+}
+#stage .simon-grid .simon-pad.active {
+  background: var(--pad) !important;
+  box-shadow: 0 0 24px var(--pad), inset 0 0 0 4px white !important;
 }
 #stage .hole:not(.active) {
   color: transparent !important;
-  background: radial-gradient(circle, #030805 46%, #12291b 48%) !important;
+  background: radial-gradient(circle, #0c0820 46%, #332459 48%) !important;
 }
 #stage .hole.active,
 #stage .simon-pad.active,
@@ -356,8 +366,8 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   font-family: var(--rem-font);
 }
 #stage :is(.math-question, .rps-cpu) {
-  background: #153721;
-  border: 1px solid #38734a;
+  background: #25204e;
+  border: 1px solid #7a57cc;
   color: var(--rem-green);
   border-radius: 14px;
   box-shadow: none;
@@ -373,7 +383,7 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   opacity: 0.52;
 }
 #stage .reaction-box {
-  border: 2px solid #385e45;
+  border: 2px solid #614a99;
   box-shadow: none;
   border-radius: 20px;
   font-family: var(--rem-font);
@@ -384,7 +394,7 @@ body[data-ui] #records :is(h2, h3, b, label, p, li, span) {
   color: #031407;
 }
 #stage .reaction-box.state-waiting {
-  background: #12251a;
+  background: radial-gradient(circle, #5e267d, #241444 68%);
   color: white;
 }
 #stage .reaction-box.state-result {
@@ -475,7 +485,7 @@ body[data-ui]
   transform: rotate(45deg);
   border-radius: 3px;
   box-shadow:
-    inset 0 0 0 3px #12301d,
+    inset 0 0 0 3px #381b65,
     inset 0 0 0 9px #53f58c;
 }
 #stage .hole.active {
@@ -488,7 +498,7 @@ body[data-ui]
   display: block;
   width: 28%;
   aspect-ratio: 1;
-  background: #081d0e;
+  background: #24153e;
   box-shadow: 0 0 0 4px #fff;
   border-radius: 4px;
 }
@@ -967,4 +977,98 @@ body[data-ui][data-game="tetris"] .game-first-identity h1::before {
     opacity: 0.72;
     pointer-events: none;
   }
+}
+
+/* The cabinet art sits behind the playfield, never over input targets. */
+body[data-game="memory"] { --sprite: url(assets/neo/memory.png); }
+body[data-game="tic"] { --sprite: url(assets/neo/tic.png); }
+body[data-game="connect"] { --sprite: url(assets/neo/connect.png); }
+body[data-game="merge"] { --sprite: url(assets/neo/merge.png); }
+body[data-game="simon"] { --sprite: url(assets/neo/simon.png); }
+body[data-game="whack"] { --sprite: url(assets/neo/whack.png); }
+body[data-game="math"] { --sprite: url(assets/neo/math.png); }
+body[data-game="rps"] { --sprite: url(assets/neo/rps.png); }
+body[data-game="reaction"] { --sprite: url(assets/neo/reaction.png); }
+@media (max-aspect-ratio: 2/3) and (min-height: 640px) {
+  body[data-ui][data-game]:has(#stage :is(.memory-grid, .tic-grid, .merge-grid,
+    .connect-wrap, .whack-grid, .simon-wrap, .math-wrap, .rps-wrap, .reaction-box))
+    .game-first-stage #stage {
+    background:
+      var(--sprite) center 8% / 54px 48px no-repeat,
+      linear-gradient(#100d26 0%, transparent 23%, #120d2d 80%, transparent),
+      url(assets/neo/city.png) center bottom / 100% auto no-repeat,
+      radial-gradient(#7858ae88 1px, transparent 1px) 0 0/16px 16px,
+      radial-gradient(ellipse at top, #472175, #100d26 70%);
+    image-rendering: pixelated;
+  }
+}
+#stage .tic-cell.p2 { color: #ff7eaf !important; }
+#stage .tic-cell:empty {
+  background: radial-gradient(circle, #8063b6 2px, transparent 3px), #261a48 !important;
+}
+#stage .connect-cell.p1 { box-shadow: inset 0 -5px #008f83; }
+#stage .connect-drop { color: #60ffcd !important; }
+#stage .memory-card[data-state="hidden"]::before {
+  border-color: #77ffde;
+  box-shadow: inset 0 0 0 3px #381b65, inset 0 0 0 9px #ff85bd, 0 0 14px #aa78ff;
+}
+#stage :is(.math-question, .rps-cpu, .reaction-box, .simon-phase, .math-progress) {
+  font-family: Neo, monospace;
+}
+#stage .reaction-box.state-waiting {
+  border-color: #ee7aff;
+  box-shadow: inset 0 0 0 6px #261346, inset 0 0 0 8px #8e4da9;
+}
+#stage .reaction-box.state-early { background: #a32859; color: white; }
+#stage .rps-choice:nth-child(1) { border-color: #61ffca; }
+#stage .rps-choice:nth-child(2) { border-color: #ff7faa; }
+#stage .rps-choice:nth-child(3) { border-color: #ffe079; }
+#stage .math-option:disabled[data-correct="true"] {
+  background: #56ffcc !important;
+  color: #130b29 !important;
+  opacity: 1;
+}
+body[data-game="maze"] #stage .maze-progress {
+  background: #201740;
+  border-color: #7955cc;
+  color: white;
+}
+body[data-game="maze"] #stage .maze-progress [aria-current="step"] {
+  background: #ffe071;
+  color: #170e31;
+}
+body[data-ui][data-game="tetris"] .board-wrap #overlay {
+  background: linear-gradient(#120d2cb3, #160e35 47%, #1a1137 71%, #19103a33),
+    url(assets/neo/city.png) 75% bottom / auto 24% no-repeat #100d26;
+}
+body[data-ui][data-game="tetris"] .board-wrap #overlay-title {
+  color: #62ffce;
+  font-family: Neo, monospace;
+  text-shadow: 2px 3px #903aae;
+}
+body[data-ui][data-game="tetris"] .game-first-tetris-panel {
+  background: #17112e;
+  border-color: #614291;
+}
+body[data-ui][data-game="rem-runner"] .runner-card {
+  background: radial-gradient(#66459988 1px, transparent 1px) 0 0/16px 16px, #140e2b;
+}
+@media (min-height: 520px) {
+  #stage .rps-choice::before {
+    content: "";
+    display: block;
+    width: 30px;
+    height: 30px;
+    margin: 0 auto 5px;
+    image-rendering: pixelated;
+    background: url(assets/neo/hands.svg) left center / 300% 100% no-repeat;
+  }
+  #stage .rps-choice:nth-child(2)::before { background-position: center; }
+  #stage .rps-choice:nth-child(3)::before { background-position: right; }
+}
+#stage .hole.active::before {
+  width: 62%;
+  background: url(assets/neo/whack.png) center / contain no-repeat #211241;
+  image-rendering: pixelated;
+  box-shadow: none;
 }

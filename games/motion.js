@@ -80,9 +80,9 @@ window.ArcadeGames.snake = function ({
     paintArena(c, 400, 400);
     if (food) {
       c.save();
-      c.shadowColor = "#7cffac";
+      c.shadowColor = "#ff719f";
       c.shadowBlur = 16;
-      c.fillStyle = "#7cffac";
+      c.fillStyle = "#ff719f";
       c.beginPath();
       c.arc(food.x * S + 10, food.y * S + 11, 8, 0, 7);
       c.fill();
@@ -91,7 +91,7 @@ window.ArcadeGames.snake = function ({
       c.beginPath();
       c.arc(food.x * S + 7, food.y * S + 8, 2, 0, 7);
       c.fill();
-      c.strokeStyle = "#0f8f38";
+      c.strokeStyle = "#4deec7";
       c.lineWidth = 3;
       c.beginPath();
       c.moveTo(food.x * S + 10, food.y * S + 4);
@@ -106,7 +106,7 @@ window.ArcadeGames.snake = function ({
     }
     if (body.length > 1) {
       c.save();
-      c.strokeStyle = "#0f8f38";
+      c.strokeStyle = "#4deec7";
       c.lineWidth = 14;
       c.lineCap = "round";
       c.lineJoin = "round";
@@ -126,7 +126,7 @@ window.ArcadeGames.snake = function ({
         16,
         16,
         6,
-        i % 2 ? "#0f8f38" : "#19a948",
+        i % 2 ? "#24cfbc" : "#51ffb8",
       );
       if (i % 2 === 0) {
         c.fillStyle = "rgba(255,255,255,.65)";
@@ -139,7 +139,7 @@ window.ArcadeGames.snake = function ({
       hx = h.x * S + 1,
       hy = h.y * S + 1;
     roundRect(c, hx, hy, 18, 18, 7, "#fff");
-    c.strokeStyle = "#0f8f38";
+    c.strokeStyle = "#4deec7";
     c.lineWidth = 2;
     c.strokeRect(hx + 1, hy + 1, 16, 16);
     let px = -dir.y,
@@ -152,7 +152,7 @@ window.ArcadeGames.snake = function ({
       c.arc(fx + px * side * 4, fy + py * side * 4, 2, 0, 7);
       c.fill();
     }
-    c.strokeStyle = "#7cffac";
+    c.strokeStyle = "#ff719f";
     c.lineWidth = 2;
     c.beginPath();
     c.moveTo(h.x * S + 10 + dir.x * 9, h.y * S + 10 + dir.y * 9);
@@ -299,11 +299,11 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     }
     sync();
     let bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#020507");
-    bg.addColorStop(1, "#061b10");
+    bg.addColorStop(0, "#110d29");
+    bg.addColorStop(1, "#271043");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
-    c.strokeStyle = "rgba(15,143,56,.3)";
+    c.strokeStyle = "rgba(152,92,247,.3)";
     c.lineWidth = 2;
     for (let y = 74; y < H; y += 74) {
       c.beginPath();
@@ -318,7 +318,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     c.lineTo(W / 2, H);
     c.stroke();
     c.setLineDash([]);
-    c.strokeStyle = "#0f8f38";
+    c.strokeStyle = "#4deec7";
     c.lineWidth = 5;
     c.strokeRect(3, 3, W - 6, H - 6);
     c.fillStyle = "rgba(0,0,0,.76)";
@@ -328,10 +328,10 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     c.fillStyle = "#fff";
     c.fillText(player + "  :  " + cpu, W / 2, 44);
     c.shadowBlur = 20;
-    c.shadowColor = "#0f8f38";
-    roundRect(c, 24, me, 20, paddleH, 9, "#fff");
-    c.shadowColor = "#fff";
-    roundRect(c, W - 44, ai, 20, paddleH, 9, "#0f8f38");
+    c.shadowColor = "#4deec7";
+    roundRect(c, 24, me, 20, paddleH, 4, "#56ffcc");
+    c.shadowColor = "#ff659c";
+    roundRect(c, W - 44, ai, 20, paddleH, 4, "#ff659c");
     c.shadowColor = "#fff";
     c.beginPath();
     c.arc(ball.x, ball.y, 13, 0, 7);
@@ -339,7 +339,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     c.fill();
     c.shadowBlur = 0;
     if (flash && time - flash.at < 260) {
-      c.strokeStyle = flash.type === "hit" ? "#fff" : "#0f8f38";
+      c.strokeStyle = flash.type === "hit" ? "#fff" : "#4deec7";
       c.lineWidth = 7;
       c.globalAlpha = 1 - (time - flash.at) / 260;
       c.strokeRect(7, 7, W - 14, H - 14);
@@ -365,7 +365,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
         x: 13 + x * 44,
         y: 64 + r * 36,
         on: 1,
-        color: r % 2 ? "#0f8f38" : "#fff",
+        color: ["#ff608a", "#ffab60", "#ffe873", "#5bffbf", "#66ceff"][r],
       });
   let pad = 165,
     ball = { x: 210, y: H - 76, dx: 4, dy: -5.4 },
@@ -494,24 +494,26 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
     }
     sync();
     let bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#07120b");
-    bg.addColorStop(1, "#020403");
+    bg.addColorStop(0, "#271441");
+    bg.addColorStop(1, "#0a0a21");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
-    c.fillStyle = "rgba(15,143,56,.08)";
+    c.fillStyle = "rgba(152,92,247,.08)";
     for (let y = 0; y < H; y += 34) c.fillRect(0, y, W, 1);
-    c.strokeStyle = "#0f8f38";
+    c.strokeStyle = "#4deec7";
     c.lineWidth = 4;
     c.strokeRect(3, 3, W - 6, H - 6);
     br.forEach((z) => {
       if (z.on) {
-        roundRect(c, z.x, z.y, 40, 26, 5, z.color);
-        c.strokeStyle = z.color === "#fff" ? "#0f8f38" : "#fff";
+        roundRect(c, z.x, z.y, 40, 26, 3, z.color);
+        c.fillStyle = "#210e4755";
+        c.fillRect(z.x + 2, z.y + 20, 36, 5);
+        c.strokeStyle = "#ffffff85";
         c.lineWidth = 2;
         c.strokeRect(z.x + 2, z.y + 2, 36, 22);
       }
     });
-    roundRect(c, pad, paddleY, 90, 18, 8, "#0f8f38");
+    roundRect(c, pad, paddleY, 90, 18, 8, "#4deec7");
     c.fillStyle = "#fff";
     c.fillRect(pad + 12, paddleY + 4, 66, 3);
     c.shadowColor = "#fff";
@@ -531,7 +533,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
     }
     if (burst && time - burst.at < 280) {
       c.globalAlpha = 1 - (time - burst.at) / 280;
-      c.strokeStyle = burst.type === "brick" ? "#fff" : "#0f8f38";
+      c.strokeStyle = burst.type === "brick" ? "#fff" : "#4deec7";
       c.lineWidth = 5;
       c.beginPath();
       c.arc(burst.x, burst.y, 12 + (time - burst.at) / 12, 0, 7);
@@ -648,13 +650,13 @@ window.ArcadeGames.dodge = function ({
       score.textContent = Math.floor(distance);
     sync();
     let bg = c.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#030906");
-    bg.addColorStop(1, "#0a1c14");
+    bg.addColorStop(0, "#0b0824");
+    bg.addColorStop(1, "#30134c");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
     for (let i = 0; i < 60; i++) {
       c.globalAlpha = 0.45 + (i % 4) * 0.15;
-      c.fillStyle = i % 7 ? "#fff" : "#0f8f38";
+      c.fillStyle = i % 7 ? "#fff" : "#4deec7";
       c.fillRect(
         (i * 97) % W,
         (i * 149 + time * 0.04 * (1 + (i % 3))) % H,
@@ -663,7 +665,7 @@ window.ArcadeGames.dodge = function ({
       );
     }
     c.globalAlpha = 1;
-    c.fillStyle = "rgba(15,143,56,.18)";
+    c.fillStyle = "rgba(233,86,173,.42)";
     c.beginPath();
     c.arc(350, H * 0.16, 72, 0, 7);
     c.fill();
@@ -681,7 +683,7 @@ window.ArcadeGames.dodge = function ({
       c.beginPath();
       c.arc(r.x + r.s / 2, r.y + r.s / 2, r.s / 2, 0, 7);
       c.fill();
-      c.fillStyle = "#0f8f38";
+      c.fillStyle = "#4deec7";
       c.beginPath();
       c.arc(r.x + r.s * 0.34, r.y + r.s * 0.37, r.s * 0.12, 0, 7);
       c.arc(r.x + r.s * 0.66, r.y + r.s * 0.6, r.s * 0.17, 0, 7);
@@ -691,7 +693,7 @@ window.ArcadeGames.dodge = function ({
     c.translate(ship + 24, shipY);
     if (left) c.rotate(-0.16);
     if (right) c.rotate(0.16);
-    c.fillStyle = "#0f8f38";
+    c.fillStyle = "#4deec7";
     c.beginPath();
     c.moveTo(-10, 17);
     c.lineTo(0, 45 + (left || right ? 8 : 0));
@@ -705,10 +707,10 @@ window.ArcadeGames.dodge = function ({
     c.lineTo(-24, 23);
     c.closePath();
     c.fill();
-    c.strokeStyle = "#0f8f38";
+    c.strokeStyle = "#4deec7";
     c.lineWidth = 4;
     c.stroke();
-    c.fillStyle = "#0f8f38";
+    c.fillStyle = "#4deec7";
     c.beginPath();
     c.arc(0, -2, 7, 0, 7);
     c.fill();

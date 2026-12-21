@@ -327,18 +327,18 @@
     }
     if (key === "snake") {
       let bg = g.createLinearGradient(0, 0, w, h);
-      bg.addColorStop(0, "#020604");
-      bg.addColorStop(1, "#07180d");
+      bg.addColorStop(0, "#10112d");
+      bg.addColorStop(1, "#19143b");
       g.fillStyle = bg;
       g.fillRect(0, 0, w, h);
       for (let y = 0; y < 20; y++)
         for (let x = 0; x < 20; x++) {
           if ((x + y) % 2 === 0) {
-            g.fillStyle = "rgba(15,143,56,.055)";
+            g.fillStyle = "rgba(83,226,212,.055)";
             g.fillRect(x * 20, y * 20, 20, 20);
           }
         }
-      g.strokeStyle = "rgba(15,143,56,.18)";
+      g.strokeStyle = "rgba(83,226,212,.18)";
       g.lineWidth = 1;
       for (let i = 0; i <= 20; i++) {
         g.beginPath();
@@ -350,10 +350,10 @@
         g.lineTo(w, i * 20);
         g.stroke();
       }
-      g.strokeStyle = "#06351a";
+      g.strokeStyle = "#374375";
       g.lineWidth = 8;
       g.strokeRect(4, 4, w - 8, h - 8);
-      g.strokeStyle = "#0f8f38";
+      g.strokeStyle = "#59f6cb";
       g.lineWidth = 3;
       [
         [18, 18],
@@ -377,7 +377,7 @@
     if (key === "maze") {
       g.fillStyle = "#000";
       g.fillRect(0, 0, w, h);
-      g.strokeStyle = "#0f8f38";
+      g.strokeStyle = "#59f6cb";
       g.lineWidth = 4;
       g.strokeRect(2, 2, w - 4, h - 4);
       g.restore();

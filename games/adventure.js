@@ -108,9 +108,9 @@ window.ArcadeGames.maze = function ({
     for (let y = 0; y < size; y++)
       for (let x = 0; x < size; x++) {
         if (grid[y][x] === 1) {
-          ctx.fillStyle = "#0f8f38";
+          ctx.fillStyle = (x + y) % 2 ? "#40308e" : "#4d38a4";
           ctx.fillRect(x * unit, y * unit, unit, unit);
-          ctx.strokeStyle = "#fff";
+          ctx.strokeStyle = "#9679ff";
           ctx.lineWidth = Math.max(1, unit * 0.055);
           ctx.strokeRect(
             x * unit + unit * 0.08,
@@ -120,14 +120,14 @@ window.ArcadeGames.maze = function ({
           );
         }
         if (grid[y][x] === 2) {
-          ctx.fillStyle = "#fff";
+          ctx.fillStyle = "#ffe46e";
           ctx.fillRect(
             x * unit + unit * 0.14,
             y * unit + unit * 0.22,
             unit * 0.72,
             unit * 0.6,
           );
-          ctx.fillStyle = "#0f8f38";
+          ctx.fillStyle = "#ff824d";
           ctx.fillRect(
             x * unit + unit * 0.14,
             y * unit + unit * 0.42,
@@ -144,7 +144,7 @@ window.ArcadeGames.maze = function ({
         }
       }
     ctx.fillStyle = "#fff";
-    ctx.strokeStyle = "#0f8f38";
+    ctx.strokeStyle = "#4affc2";
     ctx.lineWidth = Math.max(2, unit * 0.12);
     ctx.beginPath();
     ctx.arc(

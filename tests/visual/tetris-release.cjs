@@ -6,6 +6,19 @@ const { startStaticServer } = require("./capture-routes.cjs");
 
 const root = path.resolve(__dirname, "../..");
 
+const pieceColors = ["86,255,204", "96,186,255", "255,172,96", "255,229,112", "165,244,119", "191,137,255", "255,103,152"];
+function pieceCells(page) {
+  return page.locator("#board").evaluate((canvas, colors) => {
+    const context = canvas.getContext("2d");
+    const cells = [];
+    for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) {
+      const pixel = context.getImageData(x * 30 + 15, y * 30 + 15, 1, 1).data;
+      if (colors.includes(pixel.slice(0, 3).join(","))) cells.push(`${x},${y}`);
+    }
+    return cells;
+  }, pieceColors);
+}
+
 async function openTetris(browser, baseURL, random = 0) {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
   await page.addInitScript(value => { Math.random = () => value; }, random);
@@ -52,64 +65,55 @@ test("Tetris touch play clears real lines, reports factory feedback, pauses and 
 test("Tetris held pointer repeats movement until pointerup or pointercancel", async () => {
   const server = await startStaticServer(root);
   const browser = await chromium.launch({ headless: true });
-  const minGreenX = page => page.locator("#board").evaluate(canvas => { const context=canvas.getContext("2d");const xs=[];for(let y=0;y<6;y++)for(let x=0;x<10;x++){const pixel=context.getImageData(x*30+15,y*30+15,1,1).data;if(pixel[0]===15&&pixel[1]===143&&pixel[2]===56)xs.push(x)}return Math.min(...xs); });
+  const minPieceX = async page => Math.min(...(await pieceCells(page)).map(cell => Number(cell.split(',')[0])));
   try {
     const page = await openTetris(browser, server.baseURL);
     const left = page.locator("[data-action=left]");
     await left.dispatchEvent("pointerdown", { pointerId: 7 });
     await page.waitForTimeout(100);
     await left.dispatchEvent("pointerup", { pointerId: 7 });
-    const pointerUpPosition = await minGreenX(page);
+    const pointerUpPosition = await minPieceX(page);
     assert.equal(pointerUpPosition, 1, "held left repeats beyond one step before release");
     await page.waitForTimeout(180);
-    assert.equal(await minGreenX(page), pointerUpPosition, "pointerup stops repetition before the wall");
+    assert.equal(await minPieceX(page), pointerUpPosition, "pointerup stops repetition before the wall");
     const right = page.locator("[data-action=right]");
     await right.dispatchEvent("pointerdown", { pointerId: 8 });
     await page.waitForTimeout(180);
     await right.dispatchEvent("pointercancel", { pointerId: 8 });
-    const released = await minGreenX(page);
+    const released = await minPieceX(page);
     await page.waitForTimeout(180);
-    assert.equal(await minGreenX(page), released, "pointercancel stops repetition");
+    assert.equal(await minPieceX(page), released, "pointercancel stops repetition");
   } finally { await browser.close(); await server.close(); }
 });
 
 test("Tetris controls preserve native button activation without duplicating pointer input", async () => {
   const server = await startStaticServer(root);
   const browser = await chromium.launch({ headless: true });
-  const greenCells = page => page.locator("#board").evaluate(canvas => {
-    const context = canvas.getContext("2d");
-    const cells = [];
-    for (let y = 0; y < 6; y += 1) for (let x = 0; x < 10; x += 1) {
-      const pixel = context.getImageData(x * 30 + 15, y * 30 + 15, 1, 1).data;
-      if (pixel[0] === 15 && pixel[1] === 143 && pixel[2] === 56) cells.push(`${x},${y}`);
-    }
-    return cells;
-  });
   try {
     const page = await openTetris(browser, server.baseURL);
     const left = page.locator("[data-action=left]");
     await left.focus();
     await page.keyboard.press("Enter");
-    assert.deepEqual(await greenCells(page), ["2,0", "3,0", "4,0", "5,0"], "Enter activates the focused button");
+    assert.deepEqual(await pieceCells(page), ["2,0", "3,0", "4,0", "5,0"], "Enter activates the focused button");
 
     const right = page.locator("[data-action=right]");
     await right.evaluate(element => element.click());
     await page.waitForTimeout(50);
-    assert.deepEqual(await greenCells(page), ["3,0", "4,0", "5,0", "6,0"], "programmatic click preserves native button activation");
+    assert.deepEqual(await pieceCells(page), ["3,0", "4,0", "5,0", "6,0"], "programmatic click preserves native button activation");
 
     await left.click();
     await page.waitForTimeout(50);
-    assert.deepEqual(await greenCells(page), ["2,0", "3,0", "4,0", "5,0"], "pointer click is not applied twice");
+    assert.deepEqual(await pieceCells(page), ["2,0", "3,0", "4,0", "5,0"], "pointer click is not applied twice");
 
     const down = page.locator("[data-action=down]");
     await down.focus();
     await page.keyboard.press("Space");
     await page.waitForTimeout(50);
-    assert.deepEqual(await greenCells(page), ["2,1", "3,1", "4,1", "5,1"], "Space activates focused down once instead of hard drop");
+    assert.deepEqual(await pieceCells(page), ["2,1", "3,1", "4,1", "5,1"], "Space activates focused down once instead of hard drop");
   } finally { await browser.close(); await server.close(); }
 });
 
-test("Tetris factory pieces retain seven visually distinct strict-palette patterns", async () => {
+test("Tetris factory pieces retain seven visually distinct neon patterns", async () => {
   const server = await startStaticServer(root);
   const browser = await chromium.launch({ headless: true });
   try {
@@ -124,11 +128,11 @@ test("Tetris factory pieces retain seven visually distinct strict-palette patter
           const index = (y * canvas.width + x) * 4;
           const color = `${data[index]},${data[index + 1]},${data[index + 2]}`;
           colors.add(color);
-          signature += color === "15,143,56" ? "G" : color === "255,255,255" ? "W" : "B";
+          signature += color + ";";
         }
         return { colors: [...colors], signature };
       });
-      assert.ok(report.signature.length > 0);
+      assert.ok(report.colors.includes(pieceColors[identity - 1]));
       signatures.push(report.signature);
       await page.close();
     }
@@ -224,15 +228,6 @@ test('Tetris launch and game-over copy keeps AA contrast in dark and light theme
 test('Tetris rotates rectangular and non-symmetric pieces and reaches game over', async () => {
   const server = await startStaticServer(root);
   const browser = await chromium.launch({ headless: true });
-  const greenCells = async page => page.locator('#board').evaluate(canvas => {
-    const context = canvas.getContext('2d');
-    const cells = [];
-    for (let y = 0; y < 6; y += 1) for (let x = 0; x < 10; x += 1) {
-      const pixel = context.getImageData(x * 30 + 15, y * 30 + 15, 1, 1).data;
-      if (pixel[0] === 15 && pixel[1] === 143 && pixel[2] === 56) cells.push(`${x},${y}`);
-    }
-    return cells;
-  });
   const openTetris = async random => {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await page.addInitScript(value => { Math.random = () => value; }, random);
@@ -244,17 +239,17 @@ test('Tetris rotates rectangular and non-symmetric pieces and reaches game over'
   };
   try {
     const iPiece = await openTetris(0);
-    assert.deepEqual(await greenCells(iPiece), ['3,0', '4,0', '5,0', '6,0'], 'I piece starts 1x4');
+    assert.deepEqual(await pieceCells(iPiece), ['3,0', '4,0', '5,0', '6,0'], 'I piece starts 1x4');
     await iPiece.locator('[data-action="rotate"]').click();
     await iPiece.waitForTimeout(50);
-    assert.deepEqual(await greenCells(iPiece), ['3,0', '3,1', '3,2', '3,3'], 'I piece rotates to 4x1');
+    assert.deepEqual(await pieceCells(iPiece), ['3,0', '3,1', '3,2', '3,3'], 'I piece rotates to 4x1');
     await iPiece.close();
 
     const asymmetric = await openTetris(.2);
-    assert.deepEqual(await greenCells(asymmetric), ['3,0', '3,1', '4,1', '5,1'], 'J piece starts asymmetric');
+    assert.deepEqual(await pieceCells(asymmetric), ['3,0', '3,1', '4,1', '5,1'], 'J piece starts asymmetric');
     await asymmetric.locator('[data-action="rotate"]').click();
     await asymmetric.waitForTimeout(50);
-    assert.deepEqual(await greenCells(asymmetric), ['3,0', '4,0', '3,1', '3,2'], 'J piece keeps its non-symmetric clockwise rotation');
+    assert.deepEqual(await pieceCells(asymmetric), ['3,0', '4,0', '3,1', '3,2'], 'J piece keeps its non-symmetric clockwise rotation');
     await asymmetric.close();
 
     const failure = await openTetris(0);

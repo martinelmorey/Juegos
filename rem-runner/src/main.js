@@ -40,7 +40,7 @@ let scene = "workshop",
   bossHP = 6,
   checkpoint = 35;
 const inks = [
-  { name: "CONDUCTIVA", color: "#0f8f38" },
+  { name: "CONDUCTIVA", color: "#50ffbd" },
   { name: "REVELADORA", color: "#fff" },
   { name: "FIJADORA", color: "#111" },
 ];
@@ -233,7 +233,7 @@ function update(dt) {
   if ((keys.ArrowUp || keys.KeyW || keys.Space) && player.ground) {
     player.vy = -10.5;
     player.ground = false;
-    addParticles(player.x + 15, player.y + 42, "#0f8f38", 6);
+    addParticles(player.x + 15, player.y + 42, "#50ffbd", 6);
   }
   player.x = Math.max(0, Math.min(worldW - player.w, player.x + player.vx));
   let oldY = player.y;
@@ -315,35 +315,35 @@ function update(dt) {
 }
 function drawWorkshop() {
   let sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#082015");
-  sky.addColorStop(0.7, "#1a6138");
-  sky.addColorStop(0.71, "#6dce7d");
-  sky.addColorStop(1, "#3b9954");
+  sky.addColorStop(0, "#130c36");
+  sky.addColorStop(0.7, "#a84093");
+  sky.addColorStop(0.71, "#502573");
+  sky.addColorStop(1, "#160e32");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(255,255,255,.8)";
+  ctx.fillStyle = "rgba(255,161,204,.62)";
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
     ctx.arc(90 + i * 205, 95 + (i % 2) * 30, 34, 0, 7);
     ctx.arc(125 + i * 205, 85 + (i % 2) * 30, 42, 0, 7);
     ctx.fill();
   }
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.fillRect(70, 80, 820, 300);
-  ctx.fillStyle = "#f5fff7";
+  ctx.fillStyle = "#1a1039";
   ctx.fillRect(86, 96, 788, 268);
-  ctx.fillStyle = "#173326";
-  ctx.font = "700 54px Arial";
+  ctx.fillStyle = "#fff5ff";
+  ctx.font = "54px Neo, monospace";
   ctx.textAlign = "center";
   ctx.fillText("TALLER REM", 480, 190);
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.font = "700 21px monospace";
   ctx.fillText("PRODUCCIÓN NOCTURNA", 480, 230);
-  ctx.fillStyle = "#173326";
-  ctx.font = "700 34px monospace";
+  ctx.fillStyle = "#fff5ff";
+  ctx.font = "34px Neo, monospace";
   ctx.fillText("TOCÁ PARA JUGAR", 480, 300);
   for (let i = 0; i < 3; i++) {
-    ctx.strokeStyle = "#0f8f38";
+    ctx.strokeStyle = "#50ffbd";
     ctx.strokeRect(190 + i * 195, 410, 150, 62);
     ctx.fillStyle = "#fff";
     ctx.font = "700 20px monospace";
@@ -361,16 +361,16 @@ function glow(color, blur = 10) {
 function drawCollectible(item) {
   let [x, y, type] = item;
   ctx.save();
-  let color = type === "ink" ? "#0f8f38" : "#fff";
+  let color = type === "ink" ? "#50ffbd" : "#fff";
   glow(color, 12);
   ctx.fillStyle = color;
   if (type === "package") {
     ctx.fillRect(x - 11, y - 9, 22, 18);
-    ctx.fillStyle = "#0f8f38";
+    ctx.fillStyle = "#50ffbd";
     ctx.fillRect(x - 2, y - 9, 4, 18);
   } else if (type === "design") {
     ctx.fillRect(x - 9, y - 12, 18, 24);
-    ctx.fillStyle = "#0f8f38";
+    ctx.fillStyle = "#50ffbd";
     ctx.fillRect(x - 5, y - 7, 10, 4);
     ctx.fillRect(x - 5, y, 7, 4);
   } else {
@@ -386,9 +386,9 @@ function drawEnemy(e) {
   let [x, y, type] = e;
   ctx.save();
   let color =
-    type === "pixel" ? "#fff" : type === "roller" ? "#42e881" : "#111";
+    type === "pixel" ? "#fff" : type === "roller" ? "#ff719f" : "#111";
   glow(color, 8);
-  ctx.fillStyle = "#f5fff7";
+  ctx.fillStyle = "#1a1039";
   ctx.beginPath();
   ctx.ellipse(x + 17, y + 19, 21, 16, 0, 0, 7);
   ctx.fill();
@@ -408,17 +408,17 @@ function drawRunner() {
     y = player.y,
     stride = Math.sin(performance.now() * 0.014) * 3;
   ctx.save();
-  glow("#0f8f38", 10);
+  glow("#50ffbd", 10);
   ctx.fillStyle = "#07160c";
   ctx.fillRect(x, y + 13, 8, 23);
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.beginPath();
   ctx.arc(x + 17, y + 11, 12, 0, 7);
   ctx.fill();
   ctx.fillRect(x + 6, y + 21, 22, 16);
   ctx.fillStyle = "#fff";
   ctx.fillRect(x + 11, y + 8, 13, 6);
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.fillRect(x + 8, y + 37, 7, 7 + stride);
   ctx.fillRect(x + 21, y + 37, 7, 7 - stride);
   ctx.fillStyle = inks[ink].color;
@@ -429,13 +429,13 @@ function drawRunner() {
 }
 function drawLevel() {
   let sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#06160e");
-  sky.addColorStop(0.62, "#175d32");
-  sky.addColorStop(0.63, "#82dc91");
-  sky.addColorStop(1, "#3d9b57");
+  sky.addColorStop(0, "#120f38");
+  sky.addColorStop(0.62, "#933396");
+  sky.addColorStop(0.63, "#ff896d");
+  sky.addColorStop(1, "#392061");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "rgba(255,255,255,.82)";
+  ctx.fillStyle = "rgba(255,161,204,.58)";
   for (let i = 0; i < 5; i++) {
     let x = ((i * 230 - camera * 0.1) % 1200) - 80,
       y = 65 + (i % 2) * 55;
@@ -445,7 +445,7 @@ function drawLevel() {
     ctx.arc(x + 62, y, 25, 0, 7);
     ctx.fill();
   }
-  ctx.fillStyle = "rgba(43,139,73,.28)";
+  ctx.fillStyle = "rgba(69,32,125,.28)";
   for (let i = 0; i < 6; i++) {
     let x = ((i * 250 - camera * 0.16) % 1300) - 120;
     ctx.beginPath();
@@ -456,7 +456,7 @@ function drawLevel() {
   ctx.scale(1.35, 1.35);
   ctx.translate(-camera, -80);
   level.platforms.forEach((p) => {
-    ctx.fillStyle = "#14351e";
+    ctx.fillStyle = "#231535";
     ctx.fillRect(...p);
     ctx.fillStyle = "#48bd68";
     ctx.fillRect(p[0], p[1], p[2], 10);
@@ -473,14 +473,14 @@ function drawLevel() {
   level.enemies.forEach(drawEnemy);
   ctx.fillStyle = "#fff";
   ctx.fillRect(level.goal, 310, 5, 160);
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.beginPath();
   ctx.moveTo(level.goal + 5, 310);
   ctx.lineTo(level.goal + 45, 326);
   ctx.lineTo(level.goal + 5, 342);
   ctx.fill();
   if (level.boss) {
-    ctx.fillStyle = bossHP ? "#42e881" : "#111";
+    ctx.fillStyle = bossHP ? "#ff719f" : "#111";
     ctx.beginPath();
     if (ctx.roundRect) ctx.roundRect(780, 150, 76, 76, 18);
     else ctx.rect(780, 150, 76, 76);
@@ -521,7 +521,7 @@ function drawReward() {
   drawLevel();
   ctx.fillStyle = "rgba(0,0,0,.86)";
   ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = "#0f8f38";
+  ctx.fillStyle = "#50ffbd";
   ctx.font = "700 42px Arial";
   ctx.textAlign = "center";
   ctx.fillText("PEDIDO COMPLETADO", 480, 200);
