@@ -1,31 +1,5 @@
-const games = [
-  ["tetris", "Tetris", 1, "Completá líneas"],
-  ["snake", "Snake", 0, "Comé y crecé"],
-  ["rem_runner", "Rem Runner", 0, "Repará el taller"],
-  ["memory", "Memory", 1, "Encontrá las parejas"],
-  ["pong", "Pong", 0, "Llegá a siete"],
-  ["breakout", "Breakout", 0, "Rompé el muro"],
-  ["merge", "2048", 1, "Uní fichas iguales"],
-  ["dodge", "Astro Dodge", 0, "Esquivá meteoritos"],
-  ["connect", "Connect 4", 1, "Alineá cuatro"],
-  ["whack", "Whack-a-Pixel", 2, "Encadená golpes"],
-  ["reaction", "Color Rush", 2, "Tocá al cambiar"],
-  ["tic", "Tic Tac Toe", 1, "Tres en línea"],
-  ["simon", "Simon Pulse", 2, "Repetí la secuencia"],
-  ["rps", "Piedra, papel o tijera", 1, "Ganale a la CPU"],
-  ["math", "Math Sprint", 2, "Resolvé diez cuentas"],
-  ["maze", "Cofre Rush", 1, "Salí del laberinto"],
-];
 const grid = document.querySelector(".cards"),
-  filters = [...document.querySelectorAll("nav button")];
-function list(key) {
-  try {
-    const value = JSON.parse(ArcadeScores.read(key));
-    if (Array.isArray(value))
-      return value.filter((id) => games.some(([k]) => k === id));
-  } catch {}
-  return [];
-}
+  filters = [...document.querySelectorAll(".filters button")];
 const favorites = new Set(list("rem-stars"));
 const tiles = new Map();
 let filter = 0;
@@ -45,12 +19,7 @@ for (const [key, title, group, copy] of games) {
     a = document.createElement("a"),
     star = document.createElement("button");
   tile.dataset.id = key;
-  a.href =
-    key === "tetris"
-      ? "tetris/"
-      : key === "rem_runner"
-        ? "rem-runner/"
-        : "game.html?game=" + key;
+  a.href = gamePath(key);
   a.innerHTML = `<div class="scene"><img alt="" src="assets/neo/${key}.png"></div><strong>${title}</strong><small>${copy}</small>`;
   const best = ArcadeScores.personal(key);
   if (best !== null)

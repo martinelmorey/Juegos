@@ -748,11 +748,12 @@ body[data-ui][data-game="tetris"] .game-first-tetris-panel .compact-stats {
   font-display: swap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  @view-transition {
-    navigation: auto;
+  /* A local fade can be interrupted by a second tap without canceling navigation. */
+  body[data-ui] .game-first-bar, .catalog .hero {
+    animation: arcade-arrive 180ms ease-out;
   }
-  ::view-transition-group(root) {
-    animation-duration: 0.18s;
+  @keyframes arcade-arrive {
+    from { opacity: 0.72; }
   }
 }
 :root:not([data-theme="light"]) {
@@ -1071,4 +1072,15 @@ body[data-ui][data-game="rem-runner"] .runner-card {
   background: url(assets/neo/whack.png) center / contain no-repeat #211241;
   image-rendering: pixelated;
   box-shadow: none;
+}
+body[data-ui] .ranking-link:not([hidden]) {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  color: #62ffce;
+  background: #201637;
+  font: 700 14px system-ui;
+  border-radius: 8px;
 }

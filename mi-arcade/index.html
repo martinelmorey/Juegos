@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es-UY">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#120e26" />
+    <title>Mi Arcade · REM Arcade</title>
+    <link rel="stylesheet" href="/catalog.css" />
+    <link rel="stylesheet" href="/rem-ui.css" />
+    <link rel="stylesheet" href="/navigation.css" />
+    <link rel="stylesheet" href="/mi-arcade/profile.css" />
+  </head>
+  <body>
+    <main class="hub">
+      <header>
+        <b>REM<span> / </span>ARCADE</b>
+      </header>
+      <section class="banner">
+        <small>JUGADOR 01</small>
+        <h1>Mi Arcade</h1>
+      </section>
+      <form id="profile-form">
+        <label for="alias">Tu alias</label>
+        <div class="identity">
+          <input
+            id="alias"
+            autocomplete="nickname"
+            placeholder="Tu nombre"
+            minlength="2"
+            maxlength="16"
+            required
+          /><button>Guardar</button>
+        </div>
+        <fieldset>
+          <legend>Elegí tu avatar</legend>
+          <div id="avatars"></div>
+        </fieldset>
+        <p id="feedback" role="status">
+          Tus datos quedan en este navegador. Solo publicás tu alias al guardar
+          un puntaje en un juego.
+        </p>
+      </form>
+      <section>
+        <h2>Favoritos</h2>
+        <div id="stars" class="collection"></div>
+      </section>
+      <section>
+        <h2>Recientes</h2>
+        <div id="recent-games" class="collection"></div>
+      </section>
+      <section>
+        <h2>Mis récords</h2>
+        <div id="bests" class="collection"></div>
+      </section>
+      <a class="hub-link" href="/#catalogo">Explorar juegos →</a>
+    </main>
+    <script src="/scores.js"></script>
+    <script src="/games-catalog.js"></script>
+    <script src="/navigation.js"></script>
+    <script src="/mi-arcade/profile.js"></script>
+  </body>
+</html>

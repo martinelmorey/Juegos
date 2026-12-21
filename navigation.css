@@ -1,0 +1,167 @@
+html {
+  scroll-padding-block: 10px calc(86px + env(safe-area-inset-bottom));
+}
+main {
+  padding-bottom: calc(90px + env(safe-area-inset-bottom));
+}
+.app-nav {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 5px max(8px, env(safe-area-inset-right))
+    calc(5px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  background: #120e26;
+  border-top: 1px solid #4b3771;
+  box-shadow: 0 -5px 20px #08061b80;
+}
+.app-nav a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  min-height: 52px;
+  color: #c9bfdf;
+  font: 700 12px system-ui;
+  border-radius: 10px;
+}
+.app-nav svg {
+  width: 20px;
+  height: 20px;
+  shape-rendering: crispEdges;
+}
+.app-nav a[aria-current],
+.app-nav a:hover {
+  color: #65ffc1;
+  background: #272047;
+}
+.app-nav a[aria-current] svg {
+  filter: drop-shadow(0 0 6px #64ffc266);
+}
+.hub-link,
+.hub button,
+.hub select,
+.hub input {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font: 700 15px system-ui;
+  border: 1px solid #57447d;
+  background: #251d42;
+  color: white;
+  max-width: 100%;
+}
+.hub button,
+.hub select {
+  cursor: pointer;
+}
+.hub-link,
+.hub button {
+  background: #65ffc1;
+  color: #100c26;
+  border: 0;
+  box-shadow: inset 0 -4px #0d9674;
+}
+.hub-link:hover,
+.hub button:hover {
+  background: #a3ffdd;
+}
+.hub :focus-visible,
+.app-nav a:focus-visible {
+  outline: 3px solid #ffe47f;
+  outline-offset: 2px;
+}
+.hub {
+  max-width: 900px;
+  min-height: 100svh;
+}
+.hub h1,
+.hub h2 {
+  font:
+    normal clamp(17px, 3vw, 24px) Neo,
+    monospace;
+  margin: 0;
+  letter-spacing: -0.04em;
+}
+.hub h1 {
+  font-size: clamp(26px, 5vw, 42px);
+  text-shadow: 3px 3px #6928b5;
+}
+.hub p {
+  line-height: 1.5;
+  color: #d4cbe9;
+  margin: 10px 0;
+}
+.hub section {
+  margin-top: 26px;
+}
+.hub img {
+  image-rendering: pixelated;
+}
+.hub [hidden] {
+  display: none !important;
+}
+.hub .banner {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(16px, 4vw, 32px);
+  border-radius: 16px;
+  border: 1px solid #654199;
+  background:
+    linear-gradient(95deg, #160c37 8%, #20083388 64%, transparent),
+    url("/assets/neo/city.png") center 65% / cover;
+  image-rendering: pixelated;
+}
+.banner small {
+  display: block;
+  font:
+    14px Neo,
+    monospace;
+  color: #71ffcd;
+  margin-bottom: 8px;
+}
+@media (min-width: 760px) {
+  .app-nav {
+    position: static;
+    display: flex;
+    gap: 8px;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .app-nav a {
+    flex-direction: row;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .catalog header > a {
+    display: none;
+  }
+  main {
+    padding-bottom: 44px;
+  }
+}
+
+.app-nav img {
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hub .banner {
+    animation: hub-arrive 180ms ease-out;
+  }
+  @keyframes hub-arrive {
+    from { opacity: .65; transform: translateY(4px); }
+  }
+}

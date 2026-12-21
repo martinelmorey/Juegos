@@ -10,6 +10,7 @@
     <title>REM Arcade · 16 juegos gratis</title>
     <link rel="stylesheet" href="catalog.css" />
     <link rel="stylesheet" href="rem-ui.css" />
+    <link rel="stylesheet" href="navigation.css" />
   </head>
   <body>
     <main class="catalog">
@@ -22,11 +23,11 @@
         <a id="featured">Jugar</a>
       </section>
       <div id="recent" hidden></div>
-      <div class="shelf">
+      <div class="shelf" id="catalogo">
         <h2>Catálogo</h2>
         <button id="random">Sorprendeme ↗</button>
       </div>
-      <nav aria-label="Filtrar por categoría">
+      <nav class="filters" aria-label="Filtrar por categoría">
         <button aria-pressed="true">Todos</button><button>Acción</button
         ><button>Ingenio</button><button>Reflejos</button
         ><button aria-label="Favoritos"></button>
@@ -42,10 +43,13 @@
           Sumá tu mejor marca de cada juego. En Memory y Color Rush, menos
           intentos o milisegundos dan más puntos.
         </p>
+        <a class="hub-link" href="/ranking/">Ver ranking completo →</a>
       </section>
     </main>
     <script src="supabase-config.js"></script>
     <script src="scores.js"></script>
+    <script src="games-catalog.js"></script>
+    <script src="navigation.js"></script>
     <script src="catalog.js"></script>
     <script src="leaderboard.js"></script>
   </body>

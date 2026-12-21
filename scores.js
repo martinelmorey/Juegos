@@ -14,6 +14,13 @@ window.ArcadeScores = (() => {
     if (!r.ok) throw Error();
     return r.json();
   }
+  // Both previews and full tables keep the server's metric and tie ordering.
+  function ranking(game = null, limit = 10) {
+    const query = game
+      ? `arcade_best_scores?game_key=eq.${encodeURIComponent(game)}&select=player_name,score&order=points.desc,score.asc,player_name.asc`
+      : 'arcade_month?select=player_name,total_score,games_played&order=total_score.desc,player_name.asc';
+    return api(`${query}&limit=${limit}`);
+  }
   let run;
   function begin(game) {
     run = { game, ticket: api("rpc/arcade_start", { game }).catch(() => null) };
@@ -93,6 +100,7 @@ window.ArcadeScores = (() => {
     }
   }
   return {
+    ranking,
     begin,
     resume,
     finish,

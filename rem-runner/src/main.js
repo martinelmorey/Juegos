@@ -85,6 +85,7 @@ function startLevel(i) {
   paused = false;
   pause.textContent = "Pausa";
   ArcadeScores.begin("rem_runner");
+  rankingLink.hidden = true;
   saveRunner.disabled = false;
   saveRunner.textContent = "Guardar récord";
   rewardPanel.hidden = true;
@@ -590,6 +591,13 @@ canvas.addEventListener("pointerdown", (event) => {
     }
   }
 });
+const rankingLink = document.createElement('a');
+rankingLink.className = 'ranking-link';
+rankingLink.href = '/ranking/?juego=rem_runner';
+rankingLink.textContent = 'Ver ranking del juego →';
+rankingLink.hidden = true;
+saveRunner.after(rankingLink);
+nameEl.value = ArcadeScores.read('arcade-player-name') || '';
 saveRunner.onclick = async () => {
   saveRunner.disabled = true;
   const run = ArcadeScores.current;
@@ -597,6 +605,7 @@ saveRunner.onclick = async () => {
   if (run !== ArcadeScores.current) return;
   saveRunner.textContent = result.message;
   saveRunner.disabled = result.ok;
+  rankingLink.hidden = !result.ok;
 };
 if (ArcadeScores.read("rem-sound") !== null) save.muted = ArcadeScores.read("rem-sound") === "off";
 mute.onclick = () => {

@@ -1,5 +1,5 @@
 (() => {
-  const { api, format, personal, read, save } = ArcadeScores;
+  const { ranking, format, personal, read, save } = ArcadeScores;
   const game = document.body.dataset.game;
   function render(el, rows, fmt) {
     el.replaceChildren();
@@ -14,13 +14,9 @@
     }
     if (!rows.length) el.textContent = "Sin récords todavía";
   }
-  const monthly = () =>
-    api(
-      "arcade_month?select=player_name,total_score,games_played&order=total_score.desc,player_name.asc&limit=10",
-    );
   const home = document.querySelector("#home-ranking");
   if (home) {
-    monthly()
+    ranking()
       .then((rows) =>
         render(home, rows.slice(0, 3), (r) => r.total_score + " pts"),
       )
@@ -37,23 +33,26 @@
   const name = root.querySelector("#player-name"),
     note = root.querySelector("#record-note"),
     button = root.querySelector("#save-score");
+  const link = document.createElement("a");
+  link.className = "ranking-link";
+  link.href = "/ranking/?juego=" + encodeURIComponent(game);
+  link.textContent = "Ver ranking del juego →";
+  link.hidden = true;
+  note.after(link);
   name.value = read("arcade-player-name") || "";
   note.setAttribute("role", "status");
   const list = root.querySelector("#game-records"),
     month = root.querySelector("#month-records");
   function load() {
-    api(
-      "arcade_best_scores?game_key=eq." +
-        encodeURIComponent(game) +
-        "&select=player_name,score&order=points.desc,score.asc,player_name.asc&limit=10",
-    )
+    ranking(game)
       .then((rows) => render(list, rows, (r) => format(game, r.score)))
       .catch(() => (list.textContent = "Sin conexión"));
-    monthly()
+    ranking()
       .then((rows) => render(month, rows, (r) => r.total_score + " pts"))
       .catch(() => (month.textContent = "Sin conexión"));
   }
   function reset() {
+    link.hidden = true;
     button.disabled = false;
     note.textContent =
       "Tu resultado: " + format(game, ArcadeScores.current.score);
@@ -71,6 +70,9 @@
     if (run !== ArcadeScores.current) return;
     note.textContent = result.message;
     button.disabled = !!result.ok;
-    if (result.ok) load();
+    if (result.ok) {
+      link.hidden = false;
+      load();
+    }
   };
 })();
