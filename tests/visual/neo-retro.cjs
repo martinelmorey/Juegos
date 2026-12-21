@@ -174,3 +174,35 @@ test("Neo: only the latest move animates, and reduced motion keeps it still", ()
       await p.emulateMedia({ reducedMotion: "reduce" });
     }
   }));
+
+test("Neo: map, level strip and board edges stay inside the stage", () =>
+  check(async (p, url) => {
+    for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390]]) {
+      await p.setViewportSize({ width, height });
+      for (const [game, selector] of Object.entries({
+        maze: ".maze-progress, canvas",
+        connect: ".connect-wrap, .connect-cell, .connect-drop",
+        whack: ".whack-grid, .hole",
+        merge: ".merge-grid, .tile",
+      })) {
+        await p.goto(`${url}/game.html?game=${game}`);
+        await p.evaluate(() => document.fonts.ready);
+        const stage = await p.locator("#stage").boundingBox();
+        const boxes = await p.locator(`#stage :is(${selector})`).evaluateAll(
+          (els) => els.map((el) => el.getBoundingClientRect().toJSON()),
+        );
+        const label = `${game} ${width}x${height}`;
+        assert.ok(boxes.length > 1, label);
+        for (const box of boxes) {
+          assert.ok(box.left >= stage.x - 0.5 && box.top >= stage.y - 0.5 &&
+            box.right <= stage.x + stage.width + 0.5 &&
+            box.bottom <= stage.y + stage.height + 0.5, `${label} ${JSON.stringify(box)}`);
+        }
+        if (game === "maze") {
+          const [strip, map] = boxes;
+          assert.ok(map.top - strip.bottom >= 6 && map.top - strip.bottom <= 12, label);
+          assert.ok(Math.abs(map.width - map.height) < 1, label);
+        }
+      }
+    }
+  }));

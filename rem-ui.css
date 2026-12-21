@@ -1472,3 +1472,110 @@ body[data-ui][data-game] .game-first-controls .hint { text-wrap: balance; }
   from { rotate: y 68deg; }
   to { rotate: y 0deg; }
 }
+
+/* Size the map and its level strip as one unit, including in landscape. */
+body[data-ui][data-game="maze"] .game-first-stage #stage {
+  container-type: size;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--map-gap);
+  --strip: 36px;
+  --map-gap: 12px;
+}
+body[data-ui][data-game="maze"] #stage > canvas {
+  --map: min(500px, 100cqw, 100cqh - var(--strip) - var(--map-gap));
+  width: var(--map) !important;
+  height: var(--map) !important;
+  max-height: none;
+  margin: 0;
+  box-shadow: 0 0 18px #8056ff40;
+}
+body[data-game="maze"] #stage .maze-progress {
+  height: var(--strip);
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 10px;
+  border-color: #614a99;
+  background: linear-gradient(#2e2250, #191330);
+}
+body[data-game="maze"] #stage .maze-progress strong {
+  font: 750 12px/1 var(--rem-font);
+  padding-inline: 6px;
+}
+body[data-game="maze"] #stage .maze-progress span {
+  border-radius: 5px;
+  border-color: #635193;
+  color: #d2c3ff;
+}
+body[data-game="maze"] #stage .maze-progress [aria-current] {
+  border-color: #ffe071;
+  color: #170e31;
+  box-shadow: inset 0 -3px #b9673859;
+}
+@media (max-height: 430px) {
+  body[data-ui][data-game="maze"] .game-first-stage #stage {
+    --strip: 26px;
+    --map-gap: 6px;
+  }
+  body[data-game="maze"] #stage .maze-progress span { height: 20px; }
+}
+
+/* Keep the full column clickable; draw the gutters inside each key. */
+#stage .connect-wrap { animation: none !important; }
+#stage .connect-wrap .connect-drop {
+  border: 2px solid transparent;
+  background: linear-gradient(#493276, #261946) padding-box !important;
+  box-shadow: inset 0 0 0 1px #795fba, inset 0 -4px #130d2c !important;
+  font: 800 23px/1 var(--rem-font);
+}
+#stage .connect-wrap .connect-drop:enabled:is(:active, :focus-visible) {
+  background: #65ffcd padding-box !important;
+  color: #100d26 !important;
+}
+#stage .connect-grid .connect-cell {
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+#stage .connect-grid .connect-cell:not(.p1, .p2) {
+  box-shadow: inset 0 0 0 2px #584489, inset 0 6px #060412;
+}
+#stage .connect-grid .connect-cell.last-move:not(.winner) { outline-offset: -5px; }
+@media (min-height: 431px) {
+  body[data-ui][data-game="connect"] #stage .connect-wrap {
+    --connect-cell: clamp(44px, calc((100vw - 2 * var(--frame) - 16px) / 7), 72px);
+  }
+  body[data-ui][data-game="whack"] #stage .whack-grid {
+    --hole: min(140px, (100vw - 2 * var(--frame) - 60px) / 3, (100svh - 210px) / 3);
+  }
+}
+
+/* Recess empty slots so filled tiles read as the movable layer. */
+#stage .merge-grid .tile[data-v="0"] {
+  background: #1b1437 !important;
+  border-color: #423267;
+  box-shadow: inset 0 3px 5px #09051c80 !important;
+}
+#stage .merge-grid .tile:not([data-v="0"]) {
+  font-variant-numeric: tabular-nums;
+  font-weight: 850;
+  letter-spacing: -0.04em;
+  border-color: #ffffff50;
+}
+#stage .merge-grid .tile:is([data-v="1024"], [data-v="2048"], [data-v="4096"], [data-v="8192"]) {
+  font-size: clamp(12px, min(4.5vw, 4svh), 28px);
+}
+@media (max-height: 430px) and (min-width: 500px) {
+  body[data-ui][data-game="merge"] #stage { container-type: size; }
+  #stage .merge-grid {
+    --merge-cell: min(72px, (100cqmin - 32px) / 4);
+    grid-template-columns: repeat(4, var(--merge-cell));
+    gap: 6px;
+    padding: 6px;
+  }
+  #stage .merge-grid .tile {
+    width: var(--merge-cell);
+    height: var(--merge-cell);
+    font-size: min(24px, var(--merge-cell) * .48);
+    line-height: 1;
+  }
+}
