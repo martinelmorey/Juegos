@@ -16,6 +16,7 @@ window.ArcadeGames.maze = function ({
     lastTime = 0,
     live = true,
     frameId;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas(380, 380),
     progress = document.createElement("div");
   score.setAttribute("aria-label", "Puntaje restante");
@@ -120,6 +121,7 @@ window.ArcadeGames.maze = function ({
           );
         }
         if (grid[y][x] === 2) {
+          const shine = reduced.matches ? 0 : Math.max(0, Math.cos(time / 260));
           ctx.fillStyle = "#ffe46e";
           ctx.fillRect(
             x * unit + unit * 0.14,
@@ -127,6 +129,8 @@ window.ArcadeGames.maze = function ({
             unit * 0.72,
             unit * 0.6,
           );
+          ctx.fillStyle = "#fff9ce";
+          ctx.fillRect((x + .18) * unit, (y + .24) * unit, (.21 + shine * .4) * unit, .09 * unit);
           ctx.fillStyle = "#ff824d";
           ctx.fillRect(
             x * unit + unit * 0.14,

@@ -266,20 +266,20 @@
         ],
         { duration: 460, easing: "ease-out" },
       );
-      anim.onfinish = () => pixel.remove();
+      anim.onfinish = anim.oncancel = () => pixel.remove();
     }
   }
   new MutationObserver(() => {
     const label = score.textContent;
     if (label === previousLabel) return;
     previousLabel = label;
-    // Telemetry ticks should never pulse the header on every frame.
-    if (!motion.matches && game !== "maze" && game !== "dodge")
+    const next = parseInt(label) || 0;
+    // Turn labels, elapsed time and attempts are not achievements.
+    if (!motion.matches && next > prev && !["maze", "dodge", "memory", "reaction"].includes(game))
       score.animate?.(
         [{ scale: "1" }, { scale: "1.09" }, { scale: "1" }],
         { duration: 180, easing: "ease-out" },
       );
-    const next = parseInt(label) || 0;
     if (
       next > prev &&
       (game !== "dodge" || Math.floor(next / 100) > Math.floor(prev / 100)) &&
@@ -288,12 +288,13 @@
       performance.now() - last > 400
     ) {
       last = performance.now();
-      burst(7);
       if (!muted) play([660, 990]);
     }
     prev = next;
   }).observe(score, { childList: true, characterData: true, subtree: true });
   window.addEventListener("runstart", () => {
+    clearTimeout(hide);
+    document.querySelectorAll(".neo-pixel").forEach(pixel => pixel.remove());
     banner.hidden = true;
     prev = 0;
   });
@@ -324,7 +325,10 @@
     banner.hidden = false;
     clearTimeout(hide);
     hide = setTimeout(() => (banner.hidden = true), 2600);
-    burst(record ? 22 : 12);
+    if (record || win) {
+      burst(record ? 18 : 10);
+      buzz();
+    }
     play(
       record
         ? [523, 659, 784, 1047, 1319]

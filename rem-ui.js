@@ -35,12 +35,14 @@
         b.dataset.action
       ] ||
       b.dataset.action;
-    if (!paths[key]) continue;
-    b.replaceChildren(
-      icon(key),
-      { KeyZ: "Tinta", KeyX: "Fuego", Shift: "Correr" }[key] || "",
-    );
+    if (paths[key]) {
+      b.replaceChildren(
+        icon(key),
+        { KeyZ: "Tinta", KeyX: "Fuego", Shift: "Correr" }[key] || "",
+      );
+    }
     b.addEventListener("pointerdown", () => b.classList.add("rem-held"));
+    window.addEventListener("blur", () => b.classList.remove("rem-held"));
     for (const type of [
       "pointerup",
       "pointercancel",

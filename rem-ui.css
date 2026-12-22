@@ -815,8 +815,9 @@ body[data-ui][data-game] :is(.mobile-controls, .controls) button {
     0 0 10px #7945ed1c;
 }
 body[data-ui][data-game] :is(.mobile-controls, .controls) button.rem-held {
-  box-shadow: 0 0 15px #53ffb388;
-  transform: translateY(2px);
+  outline: 2px solid #fff;
+  outline-offset: -5px;
+  transform: none;
 }
 body:is([data-game="maze"], [data-game="snake"], [data-game="pong"]) #stage {
   touch-action: none;
@@ -1134,7 +1135,7 @@ body[data-ui][data-game]
     #pause-button,
     #mute
   ):active {
-  transform: translateY(2px);
+  transform: none;
   background: var(--rem-green);
   color: #100d26;
   box-shadow: none;
@@ -1447,15 +1448,18 @@ body[data-ui][data-game] .game-first-controls .hint { text-wrap: balance; }
     .rps-wrap[data-phase="reveal"] .rps-cpu, .memory-card.done) {
     animation: cabinet-confirm 185ms ease-out;
   }
-  #stage .connect-cell.last-move { animation: cabinet-land 210ms ease-out; }
+  #stage .connect-cell.last-move { animation: cabinet-land var(--duration, 210ms) ease-in; }
   #stage .memory-card.open { animation: cabinet-turn 155ms ease-out; }
   #neo-options[open] { animation: cabinet-confirm 150ms ease-out; }
   body[data-ui][data-game] :is(.mobile-controls, .controls, .game-first-bar) :is(button, a):not(#neo-open) {
     transition: transform 95ms ease-out, box-shadow 110ms ease-out;
   }
-  body[data-ui][data-game] :is(.mobile-controls, .controls) button:is(:active, .rem-held) {
-    transform: translateY(2px);
-    transition-duration: 40ms;
+  body[data-ui][data-game] :is(.mobile-controls, .controls) .rem-symbol {
+    transition: scale 95ms ease-out;
+  }
+  body[data-ui][data-game] :is(.mobile-controls, .controls) button:is(:active, .rem-held) .rem-symbol {
+    scale: .82;
+    transition-duration: 0ms;
   }
 }
 @keyframes cabinet-confirm {
@@ -1464,7 +1468,7 @@ body[data-ui][data-game] .game-first-controls .hint { text-wrap: balance; }
   to { scale: 1; }
 }
 @keyframes cabinet-land {
-  from { translate: 0 -75%; }
+  from { translate: 0 var(--fall, -75%); }
   70% { translate: 0 5%; }
   to { translate: 0 0; }
 }
@@ -1579,3 +1583,71 @@ body[data-game="maze"] #stage .maze-progress [aria-current] {
     line-height: 1;
   }
 }
+
+/* Transient sources follow their grid, not the viewport. */
+#stage .merge-grid { position: relative; }
+#stage .merge-grid .merge-source {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+#stage .merge-grid .merged-tile { outline: 2px solid #fff6b4; outline-offset: -4px; }
+
+/* Board events: preserve the physical hit areas and show non-color cues. */
+#stage .memory-card.done { outline: 2px solid #64ffcf; outline-offset: -6px; }
+#stage .tic-cell.line-center { position: relative; overflow: visible; z-index: 2; }
+#stage .tic-cell.line-center::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 50%; top: 50%; translate: -50% -50%; rotate: var(--angle);
+  width: var(--length); height: 5px; background: #fff7c5;
+  box-shadow: 0 0 0 2px #6a3188, 0 0 12px #ffbb61;
+}
+#stage .hole[data-state="hit"] { position: relative; }
+#stage .hole[data-state="hit"]::after {
+  content: attr(data-combo);
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--hit-color); font: 800 clamp(14px, 5vw, 26px) monospace;
+  opacity: 0; pointer-events: none;
+}
+#stage .simon-pad { position: relative; }
+#stage .simon-pad::after {
+  content: ""; position: absolute; inset: auto 28% 10%; height: 5px;
+  background: repeating-linear-gradient(var(--stripe, 90deg), currentColor 0 3px, transparent 3px 7px);
+  opacity: .8;
+}
+#stage .simon-pad:nth-child(2) { --stripe: 45deg; }
+#stage .simon-pad:nth-child(3) { --stripe: 135deg; }
+#stage .simon-pad:nth-child(4)::after { background: currentColor; }
+#stage .rps-choice[data-picked] { opacity: 1; outline: 2px solid white; outline-offset: -4px; }
+#stage .rps-wrap[data-outcome="player"] [data-picked],
+#stage .rps-wrap[data-outcome="cpu"] .rps-cpu { box-shadow: 0 0 0 3px #ffdb70; }
+#stage .math-option[data-state="solved"] { outline: 3px solid #fff; outline-offset: -6px; }
+#stage .math-option[data-state="wrong"] { text-decoration: line-through 3px; }
+#stage .reaction-box { transition: none !important; }
+#stage .reaction-box.state-go { outline: 4px dashed #16132e; outline-offset: -12px; }
+#neo-result[data-kind="best"]::before, #neo-result[data-kind="win"]::before {
+  content: ""; display: inline-block; width: 18px; height: 14px; margin-right: 8px;
+  background: currentColor;
+  clip-path: polygon(0 0, 33% 35%, 50% 0, 67% 35%, 100% 0, 90% 76%, 10% 76%, 10% 86%, 90% 86%, 90% 100%, 10% 100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage .math-wrap[data-streak]:not([data-streak="0"], [data-streak="1"]) .math-option[data-state="solved"] {
+    outline-color: #ffda79;
+  }
+  #stage .tic-cell.line-center::after { animation: draw-win 250ms ease-out; }
+  #stage .hole[data-state="hit"]::after { animation: hit-points 390ms ease-out; }
+  #stage .rps-choice[data-picked]::before { animation: reveal-pick 220ms ease-out; }
+  #stage .reaction-box.state-result { animation: result-ring 320ms ease-out; }
+  #stage .maze-progress [aria-current="step"], #stage .coupon-win strong { animation: cabinet-confirm 250ms ease-out; }
+  #neo-result[data-kind="best"]::before { animation: reveal-pick 360ms ease-out; }
+}
+@keyframes draw-win { from { scale: 0 1; } }
+@keyframes hit-points {
+  0% { opacity: 1; scale: .7; }
+  32% { opacity: 1; scale: 1.12; }
+  100% { opacity: 0; translate: 0 -22%; }
+}
+@keyframes reveal-pick { from { rotate: -14deg; scale: .7; } 65% { rotate: 6deg; scale: 1.12; } }
+@keyframes result-ring { from { box-shadow: 0 0 0 2px #ffdf78; } to { box-shadow: 0 0 0 14px transparent; } }

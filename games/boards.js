@@ -120,36 +120,88 @@ window.ArcadeGames.merge = function ({ stage, set }) {
     });
     set(pts, message);
   }
+  // Purely visual: a new gesture replaces this grid, including any in-flight pieces.
+  function animateTurn(moves) {
+    const cells = [...grid.children];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const positions = reduced
+      ? []
+      : cells.map((c) => [c.offsetLeft, c.offsetTop]);
+    for (const { from, other, to, merged } of moves) {
+      const tile = cells[to];
+      if (merged) tile.classList.add("merged-tile");
+      if (reduced) continue;
+      const origin = (i) => ({
+        transform: `translate(${positions[i][0] - positions[to][0]}px,${positions[i][1] - positions[to][1]}px)`,
+      });
+      if (!merged) {
+        tile.animate([origin(from), { transform: "none" }], {
+          duration: 125,
+          easing: "ease-out",
+        });
+        continue;
+      }
+      // Keep the actual result and accessibility tree current during the slide.
+      for (const i of [from, other]) {
+        const ghost = tile.cloneNode(false);
+        ghost.className = "tile merge-source";
+        ghost.removeAttribute("role");
+        ghost.setAttribute("aria-hidden", "true");
+        ghost.textContent = ghost.dataset.v = a[to] / 2;
+        ghost.style.left = positions[to][0] + "px";
+        ghost.style.top = positions[to][1] + "px";
+        grid.append(ghost);
+        const slide = ghost.animate([origin(i), { transform: "none" }], {
+          duration: 110,
+          easing: "ease-out",
+        });
+        slide.onfinish = slide.oncancel = () => ghost.remove();
+      }
+      tile.animate(
+        [
+          { opacity: 0 },
+          { opacity: 1, scale: "1.09", offset: 0.25 },
+          { scale: "1" },
+        ],
+        { delay: 105, duration: 130, fill: "backwards", easing: "ease-out" },
+      );
+    }
+  }
   function turn(dir, input = "keyboard") {
     if (!live) return false;
-    let changed = false;
     const beforeBoard = a.join();
+    const moves = [];
+    const horizontal = dir === "left" || dir === "right";
     for (let y = 0; y < 4; y++) {
-      let line =
-        dir === "left" || dir === "right"
-          ? a.slice(y * 4, y * 4 + 4)
-          : [a[y], a[y + 4], a[y + 8], a[y + 12]];
-      if (dir === "right" || dir === "down") line.reverse();
-      let vals = line.filter(Boolean),
-        out = [];
-      for (let i = 0; i < vals.length; i++) {
-        if (vals[i] === vals[i + 1]) {
-          let n = vals[i] * 2;
-          out.push(n);
-          pts += n;
+      const row = [0, 1, 2, 3].map((i) => (horizontal ? y * 4 + i : i * 4 + y));
+      if (dir === "right" || dir === "down") row.reverse();
+      const sources = row.filter((i) => a[i]);
+      const values = sources.map((i) => a[i]);
+      row.forEach((i) => (a[i] = 0));
+      let dest = 0;
+      for (let i = 0; i < sources.length; i++) {
+        const to = row[dest++];
+        const merged = values[i] === values[i + 1];
+        a[to] = values[i] * (merged ? 2 : 1);
+        const from = sources[i];
+        if (merged) {
+          pts += a[to];
           i++;
-        } else out.push(vals[i]);
+        }
+        if (merged || from !== to)
+          moves.push({ from, other: sources[i], to, merged });
       }
-      while (out.length < 4) out.push(0);
-      if (dir === "right" || dir === "down") out.reverse();
-      if (dir === "left" || dir === "right") a.splice(y * 4, 4, ...out);
-      else [0, 1, 2, 3].forEach((i) => (a[y + i * 4] = out[i]));
     }
-    changed = beforeBoard !== a.join();
+    const changed = beforeBoard !== a.join();
     grid.dataset.lastInput = input;
     if (changed) {
       add();
-      draw({ left: "Izquierda", right: "Derecha", up: "Arriba", down: "Abajo" }[dir]);
+      draw(
+        { left: "Izquierda", right: "Derecha", up: "Arriba", down: "Abajo" }[
+          dir
+        ],
+      );
+      animateTurn(moves);
       if (a.includes(2048)) {
         live = false;
         grid.dataset.phase = "complete";
@@ -184,11 +236,12 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   };
   const point = (e) => ({ x: e.clientX, y: e.clientY });
   const down = (e) => {
-    startPoint = point(e);
+    if (!e.isPrimary) return;
+    startPoint = { ...point(e), id: e.pointerId };
     grid.setPointerCapture?.(e.pointerId);
   };
   const up = (e) => {
-    if (!startPoint) return;
+    if (startPoint?.id !== e.pointerId) return;
     const end = point(e),
       dx = end.x - startPoint.x,
       dy = end.y - startPoint.y;
@@ -208,7 +261,11 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   document.addEventListener("keydown", kd);
   grid.addEventListener("pointerdown", down);
   grid.addEventListener("pointerup", up);
-  grid.addEventListener("pointercancel", () => (startPoint = null));
+  const cancelSwipe = (e) => {
+    if (startPoint?.id === e.pointerId) startPoint = null;
+  };
+  grid.addEventListener("pointercancel", cancelSwipe);
+  grid.addEventListener("lostpointercapture", cancelSwipe);
   clean = () => document.removeEventListener("keydown", kd);
   draw();
   return clean;
@@ -243,6 +300,15 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
         `Casilla ${i + 1}, ${v === 1 ? "X" : v === 2 ? "O" : "vacía"}`,
       );
       if (i === lastMove) b.classList.add("last-move");
+      if (winning[1] === i) {
+        const step = i - winning[0];
+        b.classList.add("line-center");
+        b.style.setProperty(
+          "--angle",
+          { 1: 0, 2: -45, 3: 90, 4: 45 }[step] + "deg",
+        );
+        b.style.setProperty("--length", step % 2 ? "280%" : "390%");
+      }
       b.disabled = over || turn !== 1 || Boolean(v);
       b.onclick = () => play(i);
       grid.append(b);
@@ -364,7 +430,12 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
         "connect-cell " +
         (v === 1 ? "p1" : v === 2 ? "p2" : "") +
         (winning.includes(i) ? " winner" : "");
-      if (i === lastMove) cell.classList.add("last-move");
+      if (i === lastMove) {
+        const row = Math.floor(i / 7);
+        cell.classList.add("last-move");
+        cell.style.setProperty("--fall", `${-100 * row}%`);
+        cell.style.setProperty("--duration", `${130 + 19 * row}ms`);
+      }
       cell.setAttribute("role", "gridcell");
       cell.setAttribute(
         "aria-label",

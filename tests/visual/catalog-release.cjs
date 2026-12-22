@@ -49,6 +49,10 @@ test("finished score survives HUD changes, saves offline and resets for a new ru
   try {
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     p.setDefaultTimeout(5000);
+    // Keep the second fruit off the straight path to the wall.
+    await p.addInitScript(() => {
+      if (location.search === "?game=snake") Math.random = () => 0;
+    });
     await p.goto(s.baseURL + "/game.html?game=snake");
     await p.waitForSelector("#records-toggle");
     await p.evaluate(

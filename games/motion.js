@@ -1,4 +1,18 @@
 window.ArcadeGames ??= {};
+const arcadeMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function drawComet(c, ball, color) {
+  if (arcadeMotion.matches) return;
+  c.save();
+  c.shadowBlur = 0;
+  c.fillStyle = color;
+  for (let i = 1; i <= 5; i++) {
+    c.globalAlpha = .72 - i * .12;
+    c.beginPath();
+    c.arc(ball.x - ball.dx * i * 1.5, ball.y - ball.dy * i * 1.5, 10 - i * 1.45, 0, 7);
+    c.fill();
+  }
+  c.restore();
+}
 window.ArcadeGames.snake = function ({
   set,
   canvas,
@@ -128,6 +142,11 @@ window.ArcadeGames.snake = function ({
         6,
         i % 2 ? "#24cfbc" : "#51ffb8",
       );
+      if (!arcadeMotion.matches && burst && Math.abs(t - burst.at - i * 45) < 55) {
+        c.strokeStyle = "#fff9bc";
+        c.lineWidth = 2;
+        c.strokeRect(v.x * S + 1, v.y * S + 1, 18, 18);
+      }
       if (i % 2 === 0) {
         c.fillStyle = "rgba(255,255,255,.65)";
         c.beginPath();
@@ -158,7 +177,7 @@ window.ArcadeGames.snake = function ({
     c.moveTo(h.x * S + 10 + dir.x * 9, h.y * S + 10 + dir.y * 9);
     c.lineTo(h.x * S + 10 + dir.x * 13, h.y * S + 10 + dir.y * 13);
     c.stroke();
-    if (burst && t - burst.at < 320) {
+    if (!arcadeMotion.matches && burst && t - burst.at < 320) {
       let progress = (t - burst.at) / 320;
       c.strokeStyle = `rgba(255,255,255,${1 - progress})`;
       c.lineWidth = 3;
@@ -265,7 +284,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
         -10,
         Math.min(10, ball.dy + (ball.y - (me + paddleH / 2)) * 0.03),
       );
-      flash = { type: "hit", at: time };
+      flash = { type: "hit", at: time, x: ball.x, y: ball.y };
       set(player + " — " + cpu, "¡Golpe!");
     }
     if (
@@ -277,7 +296,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     ) {
       ball.dx = -Math.min(11, Math.abs(ball.dx) * 1.045);
       ball.dy += (ball.y - (ai + paddleH / 2)) * 0.03;
-      flash = { type: "hit", at: time };
+      flash = { type: "hit", at: time, x: ball.x, y: ball.y };
       set(player + " — " + cpu, "CPU devuelve");
     }
     if (ball.x < 0) {
@@ -332,17 +351,22 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     roundRect(c, 24, me, 20, paddleH, 4, "#56ffcc");
     c.shadowColor = "#ff659c";
     roundRect(c, W - 44, ai, 20, paddleH, 4, "#ff659c");
+    drawComet(c, ball, ball.dx > 0 ? "#56ffcc" : "#ff659c");
     c.shadowColor = "#fff";
     c.beginPath();
     c.arc(ball.x, ball.y, 13, 0, 7);
     c.fillStyle = "#fff";
     c.fill();
     c.shadowBlur = 0;
-    if (flash && time - flash.at < 260) {
+    if (!arcadeMotion.matches && flash && time - flash.at < 260) {
       c.strokeStyle = flash.type === "hit" ? "#fff" : "#4deec7";
       c.lineWidth = 7;
       c.globalAlpha = 1 - (time - flash.at) / 260;
-      c.strokeRect(7, 7, W - 14, H - 14);
+      if (flash.type === "hit") {
+        c.beginPath();
+        c.arc(flash.x, flash.y, 12 + (time - flash.at) * .14, 0, 7);
+        c.stroke();
+      } else c.strokeRect(7, 7, W - 14, H - 14);
       c.globalAlpha = 1;
     }
   }
@@ -384,6 +408,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
   };
   function ready(message = "Tocá para lanzar") {
     running = false;
+    burst = null;
     ball = {
       x: pad + 45,
       y: H - 76,
@@ -470,7 +495,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
           brick.on = 0;
           ball.dy *= -1;
           pts += 10;
-          burst = { x: brick.x + 20, y: brick.y + 13, at: time, type: "brick" };
+          burst = { x: brick.x + 20, y: brick.y + 13, at: time, type: "brick", color: brick.color };
           set(
             pts,
             "¡Bloque fuera! · " + br.filter((v) => v.on).length + " restantes",
@@ -508,6 +533,9 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
         roundRect(c, z.x, z.y, 40, 26, 3, z.color);
         c.fillStyle = "#210e4755";
         c.fillRect(z.x + 2, z.y + 20, 36, 5);
+        c.fillStyle = "#ffffffb5";
+        c.fillRect(z.x + 5, z.y + 5, 17, 3);
+        c.fillRect(z.x + 25, z.y + 5, 4, 3);
         c.strokeStyle = "#ffffff85";
         c.lineWidth = 2;
         c.strokeRect(z.x + 2, z.y + 2, 36, 22);
@@ -516,6 +544,19 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
     roundRect(c, pad, paddleY, 90, 18, 8, "#4deec7");
     c.fillStyle = "#fff";
     c.fillRect(pad + 12, paddleY + 4, 66, 3);
+    if (running) drawComet(c, ball, "#65ffe0");
+    if (!arcadeMotion.matches && burst && time - burst.at < 280) {
+      const t = (time - burst.at) / 280;
+      c.globalAlpha = 1 - t;
+      for (let i = 0; i < 9; i++) {
+        const angle = i * Math.PI * 2 / 9;
+        const radius = (i % 2 ? 49 : 33) * t + 8;
+        c.fillStyle = i % 3 ? burst.color || "#4deec7" : "#fff";
+        c.fillRect(burst.x + Math.cos(angle) * radius,
+          burst.y + Math.sin(angle) * radius + 22 * t * t, 7, 5);
+      }
+      c.globalAlpha = 1;
+    }
     c.shadowColor = "#fff";
     c.shadowBlur = 16;
     c.beginPath();
@@ -531,15 +572,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
       c.textAlign = "center";
       c.fillText("TOCÁ EL CAMPO PARA LANZAR", 210, H * 0.48 + 35);
     }
-    if (burst && time - burst.at < 280) {
-      c.globalAlpha = 1 - (time - burst.at) / 280;
-      c.strokeStyle = burst.type === "brick" ? "#fff" : "#4deec7";
-      c.lineWidth = 5;
-      c.beginPath();
-      c.arc(burst.x, burst.y, 12 + (time - burst.at) / 12, 0, 7);
-      c.stroke();
-      c.globalAlpha = 1;
-    }
+
   }
   fixedLoop(loop, () => live);
   return clean;
@@ -696,10 +729,16 @@ window.ArcadeGames.dodge = function ({
     c.fillStyle = "#4deec7";
     c.beginPath();
     c.moveTo(-10, 17);
-    c.lineTo(0, 45 + (left || right ? 8 : 0));
+    const thrust = 42 + (left || right ? 8 : 0) + (arcadeMotion.matches ? 0 : 5 * Math.sin(time / 48));
+    c.lineTo(0, thrust);
     c.lineTo(10, 17);
     c.fill();
     c.fillStyle = "#fff";
+    c.beginPath();
+    c.moveTo(-6, 18);
+    c.lineTo(0, thrust - 10);
+    c.lineTo(6, 18);
+    c.fill();
     c.beginPath();
     c.moveTo(0, -31);
     c.lineTo(24, 23);

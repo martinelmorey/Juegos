@@ -1,4 +1,5 @@
 import { LEVELS } from "./levels.js";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const canvas = document.querySelector("#game"),
   ctx = canvas.getContext("2d"),
   message = document.querySelector("#message"),
@@ -68,15 +69,16 @@ function setMessage(text) {
   message.textContent = text;
 }
 function updateHud() {
-  scoreEl.textContent = score + " PTS";
-  qualityEl.textContent =
-    "CALIDAD REM " + Math.max(0, Math.round(quality)) + "%";
-  levelEl.textContent =
-    scene === "workshop"
-      ? "Taller central"
-      : level.name + " · " + inks[ink].name;
+  // Avoid waking layout and score observers on every physics tick.
+  const points = score + " PTS";
+  const grade = "CALIDAD REM " + Math.max(0, Math.round(quality)) + "%";
+  const label = scene === "workshop" ? "Taller central" : level.name + " · " + inks[ink].name;
+  if (scoreEl.textContent !== points) scoreEl.textContent = points;
+  if (qualityEl.textContent !== grade) qualityEl.textContent = grade;
+  if (levelEl.textContent !== label) levelEl.textContent = label;
 }
 function startLevel(i) {
+  particles.length = 0;
   document.body.classList.remove("game-over");
   if (i >= save.unlocked) {
     setMessage("NIVEL BLOQUEADO · Completá el anterior");
@@ -133,13 +135,16 @@ function rect(a, b) {
     a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y
   );
 }
-function addParticles(x, y, color, n = 10) {
+function addParticles(x, y, color, n = 10, dust = false) {
+  if (reduced.matches) return;
+  n = Math.min(n, 64 - particles.length);
   for (let i = 0; i < n; i++)
     particles.push({
       x,
       y,
-      vx: (Math.random() - 0.5) * 4,
-      vy: -Math.random() * 4,
+      vx: (Math.random() - 0.5) * (dust ? 7 : 4),
+      vy: -Math.random() * (dust ? 1.5 : 4),
+      dust,
       life: 1,
       color,
     });
@@ -250,6 +255,7 @@ function update(dt) {
       player.x + player.w > platform.x &&
       player.x < platform.x + platform.w
     ) {
+      if (player.vy > 2) addParticles(player.x + player.w / 2, platform.y - 4, "#fbdcaa", 8, true);
       player.y = platform.y - player.h;
       player.vy = 0;
       player.ground = true;
@@ -308,7 +314,7 @@ function update(dt) {
     p.x += p.vx;
     p.y += p.vy;
     p.vy += 0.15;
-    p.life -= 0.025;
+    p.life -= p.dust ? .068 : .025;
     return p.life > 0;
   });
   if (player.x > level.goal && (!level.boss || bossHP <= 0)) finish();
@@ -407,8 +413,14 @@ function drawEnemy(e) {
 function drawRunner() {
   let x = player.x,
     y = player.y,
-    stride = Math.sin(performance.now() * 0.014) * 3;
+    stride = !player.ground ? 3 : Math.abs(player.vx) > .15 && !paused && !reduced.matches ? Math.sin(performance.now() * .018) * 3 : 0;
   ctx.save();
+  if (player.ground) {
+    ctx.fillStyle = "#100c36aa";
+    ctx.beginPath();
+    ctx.ellipse(x + 17, y + player.h, 19, 4, 0, 0, 7);
+    ctx.fill();
+  }
   glow("#50ffbd", 10);
   ctx.fillStyle = "#07160c";
   ctx.fillRect(x, y + 13, 8, 23);
@@ -417,8 +429,11 @@ function drawRunner() {
   ctx.arc(x + 17, y + 11, 12, 0, 7);
   ctx.fill();
   ctx.fillRect(x + 6, y + 21, 22, 16);
+  ctx.fillStyle = "#171341";
+  ctx.fillRect(x + 8, y + 7, 19, 9);
   ctx.fillStyle = "#fff";
-  ctx.fillRect(x + 11, y + 8, 13, 6);
+  ctx.fillRect(x + (player.face > 0 ? 17 : 11), y + 9, 7, 4);
+  ctx.fillRect(x + 10, y + 23, 8, 3);
   ctx.fillStyle = "#50ffbd";
   ctx.fillRect(x + 8, y + 37, 7, 7 + stride);
   ctx.fillRect(x + 21, y + 37, 7, 7 - stride);
@@ -438,7 +453,7 @@ function drawLevel() {
   ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = "rgba(255,161,204,.58)";
   for (let i = 0; i < 5; i++) {
-    let x = ((i * 230 - camera * 0.1) % 1200) - 80,
+    let x = ((i * 230 - (reduced.matches ? 0 : camera * 0.1)) % 1200) - 80,
       y = 65 + (i % 2) * 55;
     ctx.beginPath();
     ctx.arc(x, y, 27, 0, 7);
@@ -448,12 +463,22 @@ function drawLevel() {
   }
   ctx.fillStyle = "rgba(69,32,125,.28)";
   for (let i = 0; i < 6; i++) {
-    let x = ((i * 250 - camera * 0.16) % 1300) - 120;
+    let x = ((i * 250 - (reduced.matches ? 0 : camera * 0.16)) % 1300) - 120;
     ctx.beginPath();
     ctx.ellipse(x, 430, 170, 110, 0, 0, 7);
     ctx.fill();
   }
   ctx.save();
+  // Mid-distance workshop skyline, behind the playable silhouettes.
+  for (let i = 0; i < 16; i++) {
+    const x = i * 84 - (reduced.matches ? 0 : camera * .24);
+    const y = 328 - (i * 47 % 100);
+    ctx.fillStyle = "#32195383";
+    ctx.fillRect(x, y, 78, H - y);
+    ctx.fillRect(x + 12, y - 15, 34, 15);
+    ctx.fillStyle = "#ffbc9977";
+    for (let w = 0; w < 4; w++) ctx.fillRect(x + 8 + w * 16, y + 12, 9, 6);
+  }
   ctx.scale(1.35, 1.35);
   ctx.translate(-camera, -80);
   level.platforms.forEach((p) => {

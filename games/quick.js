@@ -38,6 +38,8 @@ window.ArcadeGames.whack = function ({ stage, score, status, set }) {
       pts += combo;
       b.classList.remove("active");
       b.dataset.state = "hit";
+      b.dataset.combo = "+" + combo;
+      b.style.setProperty("--hit-color", combo >= 5 ? "#ffdd70" : "#63ffcf");
       b.setAttribute("aria-label", `Píxel golpeado en hueco ${i + 1}`);
       active = -1;
       set(pts, `¡Golpe! · combo ${combo}`);
@@ -227,7 +229,11 @@ window.ArcadeGames.rps = function ({ stage, score, status, set }) {
     wrap.dataset.phase = "ready";
     cpuSlot.textContent = "CPU · ?";
     text.textContent = "VOS · elegí una jugada";
-    [...choices.children].forEach((b) => (b.disabled = false));
+    delete wrap.dataset.outcome;
+    [...choices.children].forEach(b => {
+      b.disabled = false;
+      delete b.dataset.picked;
+    });
   }
   [
     ["PIEDRA", 0],
@@ -246,6 +252,8 @@ window.ArcadeGames.rps = function ({ stage, score, status, set }) {
       let cpu = Math.floor(Math.random() * 3),
         d = (v[1] - cpu + 3) % 3;
       cpuSlot.textContent = "CPU · " + words[cpu];
+      b.dataset.picked = "true";
+      wrap.dataset.outcome = ["tie", "player", "cpu"][d];
       if (d === 1) {
         wins++;
         text.textContent = `VOS · ${words[v[1]]} vence a ${words[cpu]}`;
@@ -283,6 +291,7 @@ window.ArcadeGames.math = function ({ stage, set }) {
     answer,
     timer,
     questionNo = 0,
+    streak = 0,
     live = true;
   let wrap = document.createElement("div");
   wrap.className = "math-wrap";
@@ -333,12 +342,19 @@ window.ArcadeGames.math = function ({ stage, set }) {
       btn.onclick = () => {
         if (!live) return;
         if (v === answer) {
-          if (firstTry) pts++;
+          if (firstTry) {
+            pts++;
+            wrap.dataset.streak = ++streak;
+          }
+          btn.dataset.state = "solved";
           [...options.children].forEach((b) => (b.disabled = true));
-          set(pts, firstTry ? "¡Correcto! +1" : "¡Correcto! Sin punto");
+          const message = streak > 1 ? `¡Racha de ${streak}! +1` : "¡Correcto! +1";
+          set(pts, firstTry ? message : "¡Correcto! Sin punto");
           timer = playClock.later(next, 360);
         } else {
           firstTry = false;
+          streak = 0;
+          wrap.dataset.streak = "0";
           btn.disabled = true;
           btn.dataset.state = "wrong";
           set(pts, "No es esa · probá otra");
