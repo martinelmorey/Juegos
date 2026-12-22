@@ -14,7 +14,10 @@ window.ArcadeGames.memory = function ({ stage, set }) {
   grid.setAttribute("role", "grid");
   grid.dataset.phase = "choose";
   stage.append(grid);
-  set(0, "Elegí una carta");
+  const worlds = ["Bosque", "Océano", "Órbita"];
+  const world = () => Math.min(2, Math.floor(done.length / 6));
+  grid.dataset.world = worlds[0];
+  set(0, "Bosque · elegí una carta");
   clean = () => playClock.cancel(timer);
   function syncCard(i, state) {
     const b = grid.children[i];
@@ -56,7 +59,15 @@ window.ArcadeGames.memory = function ({ stage, set }) {
             syncCard(n, "matched");
           });
           window.ArcadeFX?.reward();
-          set(turns, "¡Pareja encontrada!");
+          const name = worlds[world()];
+          if (grid.dataset.world !== name) {
+            grid.dataset.world = name;
+            if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+              grid.querySelectorAll('[data-state="hidden"]').forEach((card, i) =>
+                card.animate([{ transform: "translateY(-4%)" }, { transform: "none" }],
+                  { duration: 220, delay: i * 28 }));
+          }
+          set(turns, `${name} · ${done.length / 2}/8 parejas`);
           if (done.length === 16) {
             grid.dataset.phase = "complete";
             set(turns, "¡Memoria completa!", true);
@@ -72,7 +83,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
         open = [];
         lock = false;
         if (done.length < 16) grid.dataset.phase = "choose";
-      }, 550);
+      }, [650, 510, 390][world()]);
     };
     grid.append(b);
     syncCard(i, "hidden");
@@ -91,7 +102,8 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   grid.dataset.phase = "playing";
   grid.setAttribute("role", "grid");
   stage.append(grid);
-  let spawned;
+  let spawned, streak = 0, target = 16, chainWon = false;
+  grid.dataset.target = target;
   function add() {
     let empty = a.map((v, i) => (v ? null : i)).filter((v) => v !== null);
     spawned = empty[Math.floor(Math.random() * empty.length)];
@@ -110,7 +122,7 @@ window.ArcadeGames.merge = function ({ stage, set }) {
   add();
   add();
   spawned = undefined;
-  function draw(message = "Uní las fichas") {
+  function draw(message = "Meta 16 · Racha 0/3") {
     grid.innerHTML = "";
     a.forEach((v, i) => {
       let d = document.createElement("div");
@@ -200,11 +212,20 @@ window.ArcadeGames.merge = function ({ stage, set }) {
     grid.dataset.lastInput = input;
     if (changed) {
       add();
-      draw(
-        { left: "Izquierda", right: "Derecha", up: "Arriba", down: "Abajo" }[
-          dir
-        ],
-      );
+      streak = moves.some((move) => move.merged) ? streak + 1 : 0;
+      const reached = a.includes(target);
+      const won = !chainWon && streak >= 3;
+      if (won) chainWon = true;
+      if (reached) target = Math.min(2048, target * 2);
+      grid.dataset.target = target;
+      grid.dataset.streak = streak;
+      grid.dataset.chainWon = chainWon;
+      draw(`Meta ${target} · ${chainWon ? "Racha ✓" : `Racha ${streak}/3`}`);
+      if (won || reached) {
+        window.ArcadeFX?.reward();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+          grid.animate([{ boxShadow: "inset 0 0 24px #60ffcd" }, { boxShadow: "none" }], 460);
+      }
       animateTurn(moves);
       if (a.includes(2048)) {
         live = false;

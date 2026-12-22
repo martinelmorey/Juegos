@@ -323,3 +323,26 @@ test('every Tetris piece contrasts with upper, lower and next-preview background
     await server.close();
   }
 });
+
+test("Consecutive line clears earn a combo that expires on an empty drop", async () => {
+  const server = await startStaticServer(root), browser = await chromium.launch();
+  try {
+    const page = await openTetris(browser, server.baseURL);
+    const states = await page.evaluate(() => {
+      const hit = action => document.querySelector(`[data-action=${action}]`).click();
+      const feedback = document.querySelector("#line-feedback");
+      for (let x = 0; x < 6; x++) {
+        hit("rotate");
+        for (let i = 0; i < Math.abs(x - 3); i++) hit(x < 3 ? "left" : "right");
+        hit("drop");
+      }
+      return [6, 6, 0].map(x => {
+        for (let i = 0; i < Math.abs(x - 3); i++) hit(x < 3 ? "left" : "right");
+        hit("drop");
+        return feedback.textContent;
+      });
+    });
+    assert.match(states[1], /COMBO ×2/);
+    assert.doesNotMatch(states[2], /COMBO/);
+  } finally { await browser.close(); await server.close(); }
+});

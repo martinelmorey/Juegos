@@ -276,6 +276,13 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
   const c = canvas(W, H);
   const court = c.canvas;
   court.dataset.world = "pong";
+  const rivals = [
+    { name: "LUNA", speed: 3.4, lead: 0, color: "#ff80bc" },
+    { name: "VOLT", speed: 4.1, lead: 9, color: "#ffdc6a" },
+    { name: "NOVA", speed: 4.7, lead: 16, color: "#90caff" },
+  ];
+  let rival = rivals[0];
+  court.dataset.rival = rival.name;
   court.setAttribute("aria-label", "Mesa de Pong neón");
   let me = (H - paddleH) / 2,
     ai = me,
@@ -310,7 +317,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
   court.addEventListener("pointermove", (e) => {
     if (court.hasPointerCapture(e.pointerId)) follow(e);
   });
-  set("0 — 0", "Saque · a 7");
+  set("0 — 0", "Saque · LUNA");
   sync();
   const kd = (e) => {
       if (!live) return;
@@ -342,13 +349,17 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
       dy: (Math.random() - 0.5) * 6.5,
     };
     flash = { type: "point", at: playClock.now() };
-    set(player + " — " + cpu, label + " · saque");
+    rival = rivals[Math.min(2, Math.floor(Math.max(player, cpu) / 2))];
+    court.dataset.rival = rival.name;
+    set(player + " — " + cpu, label + " · " + rival.name);
   }
   function loop(time) {
     if (!live) return;
     me += up ? -8.4 : down ? 8.4 : 0;
     me = Math.max(10, Math.min(H - paddleH - 10, me));
-    ai += Math.sign(ball.y - ai - paddleH / 2) * 4;
+    const lead = ball.dx > 0 ? Math.min(rival.lead, (W - ball.x) / ball.dx) : 0;
+    const aim = rival === rivals[2] && ball.dx < 0 ? H / 2 : ball.y + lead * ball.dy;
+    ai += Math.max(-rival.speed, Math.min(rival.speed, aim - ai - paddleH / 2));
     ai = Math.max(10, Math.min(H - paddleH - 10, ai));
     ball.x += ball.dx;
     ball.y += ball.dy;
@@ -436,8 +447,10 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     c.shadowBlur = 20;
     c.shadowColor = "#4deec7";
     roundRect(c, 24, me, 20, paddleH, 4, "#56ffcc");
-    c.shadowColor = "#ff659c";
-    roundRect(c, W - 44, ai, 20, paddleH, 4, "#ff659c");
+    c.shadowColor = rival.color;
+    roundRect(c, W - 44, ai, 20, paddleH, 4, rival.color);
+    c.fillStyle = rival.color;
+    c.fillText(rival.name, W - 107, 45);
     drawComet(c, ball, ball.dx > 0 ? "#56ffcc" : "#ff659c");
     c.shadowColor = "#fff";
     c.beginPath();
@@ -825,14 +838,20 @@ window.ArcadeGames.dodge = function ({
     sync();
   }
   const kd = (e) => {
-      if (!live) return;
+      if (!live || playClock.paused) return;
+      // A quick press can start and end between frames. Apply its first
+      // step immediately; held input continues in the animation loop.
       if (e.key === "ArrowLeft" || e.key === "a") {
+        if (!left) ship = Math.max(4, ship - 7);
         left = true;
+        sync();
         feedback = "Virando a babor";
         set(Math.floor(distance), feedback);
       }
       if (e.key === "ArrowRight" || e.key === "d") {
+        if (!right) ship = Math.min(368, ship + 7);
         right = true;
+        sync();
         feedback = "Virando a estribor";
         set(Math.floor(distance), feedback);
       }

@@ -281,3 +281,36 @@ test("The castle uses only free space below the playable map", async () => {
     }
   });
 });
+
+test("Memory advances worlds without moving hidden pairs", async () => {
+  await mobile("memory", async p => {
+    await p.evaluate(() => { Math.random = () => .5; document.querySelector('#restart').click(); });
+    const cards = p.locator('.memory-card');
+    const grid = p.locator('.memory-grid');
+    for (let i=0;i<8;i++) {
+      assert.equal(await grid.getAttribute('data-world'), ['Bosque','Océano','Órbita'][Math.floor(i/3)]);
+      await cards.nth(i).tap(); await cards.nth(i+8).tap();
+      await p.waitForFunction(i => document.querySelectorAll('.memory-card.done').length === (i+1)*2,i);
+    }
+    assert.equal(await p.evaluate(() => ArcadeScores.current.score),8);
+  });
+});
+
+test("2048 advances targets and banks a three-turn streak until restart", async () => {
+  await mobile('merge',async p => {
+    const result=await p.evaluate(()=>{
+      Math.random=()=>0;
+      document.querySelector('#restart').click();
+      const grid=document.querySelector('.merge-grid');
+      for (let i=0;i<120 && !ArcadeScores.current.done;i++) {
+        const dir=['Left','Down','Right','Up'][i%4];
+        document.dispatchEvent(new KeyboardEvent('keydown',{key:'Arrow'+dir}));
+        if(grid.dataset.chainWon==='true' && Number(grid.dataset.target)>16) break;
+      }
+      const result=[grid.dataset.chainWon,grid.dataset.target];
+      document.querySelector('#restart').click();
+      return [...result,document.querySelector('.merge-grid').dataset.target];
+    });
+    assert.deepEqual(result,['true','32','16']);
+  });
+});

@@ -212,3 +212,31 @@ check(
     }
   },
 );
+
+check("Daily missions reset at Uruguay midnight and count each day once", async p => {
+  await p.setViewportSize({width:320,height:568});
+  await p.clock.setFixedTime(new Date('2026-12-23T02:59:59Z'));
+  await p.goto('/mi-arcade/');
+  await p.locator('#daily').waitFor();
+  const before = await p.evaluate(() => {
+    const {game,goal} = ArcadeScores.missions();
+    for(let i=0;i<2;i++) {
+      ArcadeScores.begin(game);
+      ArcadeScores.finish(goal);
+    }
+    return ArcadeScores.missions();
+  });
+  assert.equal(before.days,1);
+  await p.reload();
+  await p.getByText('✓ Listo').waitFor();
+  await p.clock.setFixedTime(new Date('2026-12-23T03:00:00Z'));
+  await p.reload();
+  await p.locator('#daily').waitFor();
+  const after = await p.evaluate(() => ArcadeScores.missions());
+  assert.equal(after.done,false);
+  assert.notEqual(after.game,before.game);
+  assert.equal(after.played.length,1);
+  assert.equal(await p.locator('#badges span').count(),3);
+  await p.locator('#daily').click();
+  assert.equal(await p.locator('body').getAttribute('data-game'),after.game);
+});

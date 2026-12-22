@@ -48,7 +48,7 @@ window.ArcadeGames.maze = function ({
       ];
     function carve(x, y) {
       cells[y][x] = 0;
-      dirs
+      dirs.slice()
         .sort(() => Math.random() - 0.5)
         .forEach((d) => {
           let nx = x + d[0],
@@ -68,12 +68,60 @@ window.ArcadeGames.maze = function ({
     carve(1, 1);
     return cells;
   }
+  let keyCell, vault, gems = 0;
+  const id = (x, y) => y * grid.length + x;
+  function placeVault(size) {
+    // The carved maze is a tree. The key stays on the main route; only
+    // treasure hunters need to visit the locked cul-de-sac.
+    const start = id(1, 1), queue = [start], parents = new Map([[start, null]]);
+    const leaves = [];
+    for (const cell of queue) {
+      let children = 0;
+      for (const next of [cell - 1, cell + 1, cell - size, cell + size]) {
+        if (parents.has(next) || grid[Math.floor(next / size)][next % size] === 1) continue;
+        parents.set(next, cell);
+        queue.push(next);
+        children++;
+      }
+      if (!children) leaves.push(cell);
+    }
+    const path = [];
+    for (let cell = id(goal.x, goal.y); cell !== null; cell = parents.get(cell)) path.push(cell);
+    keyCell = path[Math.floor(path.length * .65)];
+    // Ignore branches beyond the exit: touching the chest ends this level.
+    vault = leaves.reverse().find(leaf => {
+      for (let cell = leaf; cell !== null; cell = parents.get(cell)) {
+        if (cell === path[0]) return false;
+      }
+      return true;
+    }) ?? path[2];
+    progress.dataset.vault = "locked";
+  }
+  function drawLoot(time, unit) {
+    function sprite(cell, rows, color) {
+      ctx.save();
+      ctx.translate(cell % grid.length * unit, Math.floor(cell / grid.length) * unit);
+      ctx.scale(unit / 11, unit / 11);
+      if (!reduced.matches) ctx.translate(0, Math.sin(time / 240) * .55);
+      ctx.fillStyle = color;
+      rows.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) if (row[x] === "1") ctx.fillRect(x + 1, y + 2, 1.08, 1.08);
+      });
+      ctx.restore();
+    }
+    if (keyCell !== null) sprite(keyCell, ["01110","10001","100011111","100010101","01110","000000001"], "#ffe46e");
+    if (vault !== null) {
+      if (keyCell !== null) sprite(vault, ["0011111","0010001","01111111","01110111","01110111","01111111","01111111"], "#ff82be");
+      else sprite(vault, ["0011111","01111111","111111111","01111111","0011111","000111","00001"], "#54f6dc");
+    }
+  }
   function load() {
     let size = 9 + level * 4;
     grid = build(size);
     player = { x: 1, y: 1 };
     goal = { x: size - 2, y: size - 2 };
     grid[goal.y][goal.x] = 2;
+    placeVault(size);
     updateProgress();
     set(
       Math.max(0, 3000 - Math.round((playClock.now() - startTime) / 10)),
@@ -83,13 +131,26 @@ window.ArcadeGames.maze = function ({
   function updateTelemetry(elapsed) {
     score.textContent = Math.max(0, 3000 - Math.round(elapsed * 10));
     status.textContent =
-      "Nivel " + level + " de 3 · " + elapsed.toFixed(1) + " s";
+      (keyCell !== null ? "Buscá la llave" : vault !== null ? "Gema libre" : `Gemas ${gems}/3`) + " · " + elapsed.toFixed(1) + " s";
   }
   function move(dx, dy) {
     if (!live) return;
     let nx = player.x + dx,
       ny = player.y + dy;
     if (grid[ny] && grid[ny][nx] !== 1) {
+      const cell = id(nx, ny);
+      if (cell === vault && keyCell !== null) return;
+      if (cell === keyCell || cell === vault) {
+        if (cell === keyCell) {
+          keyCell = null;
+          progress.dataset.vault = "open";
+        } else {
+          vault = null;
+          gems++;
+          progress.dataset.vault = "collected";
+        }
+        window.ArcadeFX?.reward();
+      }
       player = { x: nx, y: ny };
       window.ArcadeFX?.hit((nx + ny) % 2);
       if (player.x === goal.x && player.y === goal.y) {
@@ -149,6 +210,7 @@ window.ArcadeGames.maze = function ({
           );
         }
       }
+    drawLoot(time, unit);
     ctx.fillStyle = "#fff";
     ctx.strokeStyle = "#4affc2";
     ctx.lineWidth = Math.max(2, unit * 0.12);
@@ -187,7 +249,7 @@ window.ArcadeGames.maze = function ({
       seconds.toFixed(1) +
       " SEGUNDOS</small><strong>" +
       coupon +
-      "</strong><span>Copiá tu cupón de descuento</span>";
+      "</strong><span>Copiá tu cupón de descuento · Gemas " + gems + "/3</span>";
     stage.append(box);
     set(
       Math.max(0, 3000 - Math.round(seconds * 10)),

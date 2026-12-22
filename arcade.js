@@ -18,7 +18,7 @@
     pong: [
       "03",
       "Pong",
-      "Ganale a la CPU: el primero en llegar a 7 puntos gana.",
+      "Luna sigue la pelota, Volt anticipa y Nova defiende el centro. Gana quien llega a 7.",
       "Mantené ↑ o ↓ para mover la paleta.",
     ],
     breakout: [
@@ -31,13 +31,13 @@
       "05",
       "Memory",
       "Descubrí las ocho parejas usando la menor cantidad de turnos.",
-      "Tocá dos cartas para compararlas.",
+      "Tocá dos cartas. Cada mundo acelera el giro.",
     ],
     merge: [
       "06",
       "2048",
       "Deslizá las fichas y combiná números iguales.",
-      "Deslizá sobre el tablero para mover.",
+      "Deslizá y fusioná en 3 turnos seguidos.",
     ],
     dodge: [
       "07",
@@ -91,7 +91,7 @@
       "15",
       "Cofre Rush",
       "Superá tres laberintos y llegá al cofre antes de que se agote tu mejor descuento.",
-      "Usá las flechas táctiles para encontrar el cofre.",
+      "Usá las flechas. La llave abre la bóveda de la gema.",
     ],
     platformer: [
       "16",

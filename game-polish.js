@@ -322,7 +322,7 @@
     $("#hint").textContent =
       game === "snake"
         ? "Deslizá · dorada = cruzar un borde"
-        : "Deslizá o usá las flechas.";
+        : "Deslizá · la llave libera la gema.";
   }
   if (game === "pong")
     $("#hint").textContent = "Mantené las flechas o arrastrá la paleta.";
@@ -419,7 +419,7 @@
             ? "Ganó la CPU"
             : "Fin de partida";
     banner.dataset.kind = record ? "best" : win ? "win" : "end";
-    banner.textContent = title + " · " + ArcadeScores.format(game, n);
+    banner.textContent = (ArcadeScores.current.daily ? "★ Reto diario" : title) + " · " + ArcadeScores.format(game, n);
     banner.hidden = false;
     clearTimeout(hide);
     hide = setTimeout(() => (banner.hidden = true), 2600);

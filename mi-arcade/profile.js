@@ -40,7 +40,32 @@
       root.append(link);
     }
   }
+  function showMissions() {
+    const { game, goal, played, days, done } = ArcadeScores.missions();
+    const daily = $("#daily");
+    daily.href = gamePath(game);
+    const label = document.createElement("span");
+    const target = game === "memory" ? `${goal} intentos o menos` : `${goal} puntos o más`;
+    label.textContent = games.find(([id]) => id === game)[1] + " · " + target;
+    const action = document.createElement("b");
+    action.textContent = done ? "✓ Listo" : "Jugar →";
+    daily.replaceChildren(sprite(game), label, action);
+    const badges = $("#badges");
+    badges.replaceChildren();
+    for (const [name, count, target] of [
+      ["Explorá 5 juegos", played.length, 5],
+      ["Probá los 16", played.length, games.length],
+      ["Ganá 7 retos", days, 7],
+    ]) {
+      const badge = document.createElement("span");
+      badge.dataset.won = count >= target;
+      badge.textContent = `${name} · ${count >= target ? "★" : `${count}/${target}`}`;
+      badges.append(badge);
+    }
+    $("#missions").hidden = false;
+  }
   function refresh() {
+    showMissions();
     const data = ArcadeScores.progress();
     const name = ArcadeScores.read("arcade-player-name");
     renderProgress({
@@ -157,6 +182,9 @@
         "No se pudo guardar. Revisá los permisos de almacenamiento.";
     }
   };
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !$("#missions").hidden) showMissions();
+  });
   ArcadeScores.ready.then((ok) => {
     if (ok) refresh();
   });

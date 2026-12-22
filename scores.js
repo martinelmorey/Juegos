@@ -90,8 +90,42 @@ window.ArcadeScores = (() => {
     run.score = score;
     run.done = true;
     run.victory = victory;
+    run.daily = recordChallenge(run.game, score);
     if (!cloud) run.earned = recordGuest(run.game, score);
     window.dispatchEvent(new Event("runend"));
+  }
+  // Separate from ranked marks, XP and public profiles. Day rolls over in Uruguay.
+  const challenges = [
+    ["snake", 3], ["merge", 256], ["memory", 24], ["pong", 4],
+    ["breakout", 100], ["tetris", 400], ["maze", 1800],
+  ];
+  function missions() {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Montevideo", year: "numeric", month: "numeric", day: "numeric",
+    }).formatToParts(new Date());
+    const date = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+    const day = Date.UTC(date.year, date.month - 1, date.day) / 86400000;
+    const [game, goal] = challenges[day % challenges.length];
+    const key = "rem-missions-v1:" + (userId || "guest");
+    let data;
+    try { data = JSON.parse(raw(key)); } catch {}
+    const played = Array.isArray(data?.played) ? data.played.filter(v => typeof v === "string") : [];
+    const days = Number.isSafeInteger(data?.days) ? data.days : 0;
+    const last = data?.last;
+    return { game, goal, day, key, played, days, last, done: last === day };
+  }
+  function recordChallenge(game, score) {
+    if (cloud && !userId) return false;
+    const m = missions();
+    const won = !m.done && game === m.game &&
+      (game === "memory" ? score >= 8 && score <= m.goal : score >= m.goal);
+    if (!m.played.includes(game)) m.played.push(game);
+    try {
+      localStorage.setItem(m.key, JSON.stringify({
+        played: m.played, days: m.days + Number(won), last: won ? m.day : m.last,
+      }));
+      return won;
+    } catch { return false; }
   }
   function raw(k) {
     try {
@@ -246,6 +280,7 @@ window.ArcadeScores = (() => {
       return account;
     },
     ranking,
+    missions,
     begin,
     resume,
     finish,

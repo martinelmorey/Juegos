@@ -245,3 +245,35 @@ test("Snake: sixth fruit triggers Eclipse, slow motion expires on game ticks", (
     assert.equal(result.expired, 0);
     assert.equal(result.over, false);
   }));
+
+test("Pong rotates through all three rivals in a seven-point match", () =>
+  play("pong", async (p) => {
+    const result = await p.evaluate(() => {
+      key("ArrowUp");
+      const rivals = new Set();
+      for (let i = 0; i < 180 && !ArcadeScores.current.done; i++) {
+        rivals.add(document.querySelector("canvas").dataset.rival);
+        framesFor(10);
+      }
+      return [[...rivals], ArcadeScores.current.done];
+    });
+    assert.deepEqual(result, [["LUNA", "VOLT", "NOVA"], true]);
+  }));
+
+test("Astro Dodge accepts a tap entirely between animation frames", () =>
+  play("dodge", async (p) => {
+    const positions = await p.evaluate(() => {
+      const x = () => Number(document.querySelector("canvas").dataset.shipX);
+      const before = x();
+      key("ArrowLeft");
+      key("ArrowLeft", false);
+      framesFor(1);
+      const left = x();
+      key("ArrowRight");
+      key("ArrowRight", false);
+      framesFor(1);
+      return [before, left, x()];
+    });
+    assert.ok(positions[1] < positions[0]);
+    assert.equal(positions[2], positions[0]);
+  }));

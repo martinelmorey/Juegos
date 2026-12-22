@@ -79,18 +79,23 @@ test("Cofre Rush completes all three maze levels through touch controls", async 
   try {
     const page = await openMaze(browser, server.baseURL);
     for (const [level, size] of [[1, 13], [2, 17], [3, 21]]) {
-      const grid = await page.locator("#stage canvas").evaluate((canvas, dimension) => {
+      const { grid, vault, key } = await page.locator("#stage canvas").evaluate((canvas, dimension) => {
         const context = canvas.getContext("2d");
         const unit = canvas.width / dimension;
         const offsets = [-.25, 0, .25];
-        return Array.from({ length: dimension }, (_, y) => Array.from({ length: dimension }, (_, x) => {
-          let black = 0;
+        let vault, key;
+        const grid = Array.from({ length: dimension }, (_, y) => Array.from({ length: dimension }, (_, x) => {
+          let floor = 0;
           for (const offsetY of offsets) for (const offsetX of offsets) {
             const pixel = context.getImageData(Math.floor((x + .5 + offsetX) * unit), Math.floor((y + .5 + offsetY) * unit), 1, 1).data;
-            if (pixel[0] === 0 && pixel[1] === 0 && pixel[2] === 0) black += 1;
+            if (pixel[0] > 200 && pixel[1] < 165 && pixel[2] > 160) vault = `${x},${y}`;
+            if (pixel[0] > 200 && pixel[1] > 185 && pixel[2] < 140 && (x !== dimension - 2 || y !== dimension - 2)) key = `${x},${y}`;
+            // Gold keys, pink doors and mint gems are on floor tiles, not purple walls.
+            if (pixel[2] <= pixel[0] || pixel[1] > pixel[2]) floor += 1;
           }
-          return black >= 5;
+          return floor >= 5;
         }));
+        return { grid, vault, key };
       }, size);
       grid[1][1] = true;
       grid[size - 2][size - 2] = true;
@@ -104,11 +109,28 @@ test("Cofre Rush completes all three maze levels through touch controls", async 
       }
       const goal = `${size - 2},${size - 2}`;
       assert.ok(previous.has(goal), `level ${level} exposes a readable path`);
-      const moves = [];
-      for (let cursor = goal; previous.get(cursor);) {
-        const step = previous.get(cursor); moves.push(step.label); cursor = `${step.x},${step.y}`;
+      function route(destination) {
+        assert.ok(previous.has(destination), `reachable ${destination}`);
+        const moves = [];
+        for (let cursor = destination; previous.get(cursor);) {
+          const step = previous.get(cursor); moves.push(step.label); cursor = `${step.x},${step.y}`;
+        }
+        return moves.reverse();
       }
-      moves.reverse();
+      if (level === 1) {
+        const rail = page.locator(".maze-progress");
+        assert.equal(await rail.getAttribute("data-vault"), "locked");
+        for (const [destination, state] of [[key, "open"], [vault, "collected"]]) {
+          const path = route(destination).map(label => directions.findIndex(d => d[2] === label));
+          await page.evaluate(path => {
+            const keys = ["ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"];
+            for (const n of [...path, ...path.reverse().map(n => (n + 2) % 4)])
+              document.dispatchEvent(new KeyboardEvent("keydown", { key: keys[n] }));
+          }, path);
+          assert.equal(await rail.getAttribute("data-vault"), state);
+        }
+      }
+      const moves = route(goal);
       for (const label of moves) {
         const box = await page.getByRole("button", { name: label, exact: true }).boundingBox();
         await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);

@@ -238,3 +238,26 @@ legend {
     padding: 9px;
   }
 }
+#missions {
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #7861bc;
+  background: linear-gradient(125deg,#30205b,#16132e);
+  border-radius: 16px;
+  color: #ede6ff;
+}
+#missions small { color: #d4c6ff; font-size: 12px; }
+#daily {
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+#daily img { width: 42px; image-rendering: pixelated; }
+#badges { display: flex; gap: 6px; flex-wrap: wrap; margin: 5px 0 10px; }
+#badges span { background: #100d25; padding: 6px 8px; border-radius: 8px; font-size: 12px; }
+#daily b, #badges [data-won=true] { color: #5affc5; }

@@ -9,12 +9,31 @@
   const createMatrix=(w,h)=>Array.from({length:h},()=>Array(w).fill(0));
   function createPiece(type){return SHAPES[type].map(row=>row.slice())}
   function randomPiece(){return createPiece(1+Math.floor(Math.random()*7))}
-  function reset(){arena=createMatrix(COLS,ROWS);score=lines=0;level=1;dropInterval=800;dropCounter=0;sweeps=[];particles=[];feedback.textContent="Listo para jugar";feedback.classList.remove("active");next=randomPiece();spawn();updateStats()}
+  let combo, doubleDone, chainDone;
+  function reset(){combo=0;doubleDone=chainDone=false;arena=createMatrix(COLS,ROWS);score=lines=0;level=1;dropInterval=800;dropCounter=0;sweeps=[];particles=[];feedback.textContent="Reto: doble línea";feedback.classList.remove("active");next=randomPiece();spawn();updateStats()}
   function spawn(){player={matrix:next,pos:{x:0,y:0}};next=randomPiece();player.pos.x=Math.floor((COLS-player.matrix[0].length)/2);if(collide(arena,player))gameOver();drawNext()}
   function collide(board,p){for(let y=0;y<p.matrix.length;y++)for(let x=0;x<p.matrix[y].length;x++)if(p.matrix[y][x]!==0&&(board[y+p.pos.y]&&board[y+p.pos.y][x+p.pos.x])!==0)return true;return false}
   function merge(board,p){p.matrix.forEach((row,y)=>row.forEach((v,x)=>{if(v)board[y+p.pos.y][x+p.pos.x]=v}))}
   function burst(x,y,count=3){if(reducedMotion)return;for(let i=0;i<count;i++)particles.push({x:x+.5,y:y+.5,vx:(Math.random()-.5)*.15,vy:-Math.random()*.16,life:1,size:.06+Math.random()*.1})}
-  function sweep(){let rowCount=1,cleared=0;outer:for(let y=arena.length-1;y>=0;y--){for(let x=0;x<COLS;x++)if(arena[y][x]===0)continue outer;if(!reducedMotion)sweeps.push({row:y-cleared,age:0});for(let x=0;x<COLS;x++)burst(x,y-cleared,1);arena.splice(y,1);arena.unshift(Array(COLS).fill(0));y++;cleared++;score+=rowCount*100*level;rowCount*=2}if(cleared){window.ArcadeFX?.reward();lines+=cleared;level=Math.floor(lines/10)+1;dropInterval=Math.max(120,800-(level-1)*65);feedback.textContent=cleared===4?"TETRIS · 4 LÍNEAS DESPACHADAS":cleared+" LÍNEA"+(cleared>1?"S":"")+" DESPACHADA"+(cleared>1?"S":"");feedback.classList.add("active");updateStats()}}
+  function sweep(){let rowCount=1,cleared=0;outer:for(let y=arena.length-1;y>=0;y--){for(let x=0;x<COLS;x++)if(arena[y][x]===0)continue outer;if(!reducedMotion)sweeps.push({row:y-cleared,age:0});for(let x=0;x<COLS;x++)burst(x,y-cleared,1);arena.splice(y,1);arena.unshift(Array(COLS).fill(0));y++;cleared++;score+=rowCount*100*level;rowCount*=2}
+    combo = cleared ? combo + 1 : 0;
+    if (cleared) {
+      window.ArcadeFX?.reward();
+      lines += cleared;
+      level = Math.floor(lines / 10) + 1;
+      dropInterval = Math.max(120, 800 - (level - 1) * 65);
+      doubleDone ||= cleared >= 2;
+      chainDone ||= combo >= 2;
+      const label = cleared === 4 ? "TETRIS" : `${cleared} LÍNEA${cleared > 1 ? "S" : ""}`;
+      feedback.textContent = combo > 1 ? `COMBO ×${combo} · ${label}` : label + (cleared >= 2 ? " ★" : "");
+      feedback.classList.add("active");
+      if (!reducedMotion) feedback.animate([{opacity:.4}, {opacity:1}], 320);
+      updateStats();
+    } else {
+      feedback.classList.remove("active");
+      feedback.textContent = !doubleDone ? "Reto: doble línea" : !chainDone ? "Reto: combo ×2" : "★ 2 retos listos";
+    }
+  }
   function rotate(matrix,dir){const rotated=matrix[0].map((_,x)=>matrix.map(row=>row[x]));if(dir>0)rotated.forEach(row=>row.reverse());else rotated.reverse();matrix.splice(0,matrix.length,...rotated)}
   function playerRotate(){if(!running||paused)return;const pos=player.pos.x;let offset=1;rotate(player.matrix,1);while(collide(arena,player)){player.pos.x+=offset;offset=-(offset+(offset>0?1:-1));if(Math.abs(offset)>player.matrix[0].length){rotate(player.matrix,-1);player.pos.x=pos;return}}}
   function move(dir){if(!running||paused)return;player.pos.x+=dir;if(collide(arena,player))player.pos.x-=dir}
