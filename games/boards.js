@@ -19,6 +19,8 @@ window.ArcadeGames.memory = function ({ stage, set }) {
   function syncCard(i, state) {
     const b = grid.children[i];
     b.dataset.state = state;
+    if (state === "hidden") b.style.removeProperty("--pal");
+    else b.style.setProperty("--pal", `${icons.indexOf(deck[i]) * 100 / 7}%`);
     b.textContent = state === "hidden" ? "" : deck[i];
     b.setAttribute(
       "aria-label",
@@ -53,6 +55,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
             done.push(n);
             syncCard(n, "matched");
           });
+          window.ArcadeFX?.reward();
           set(turns, "¡Pareja encontrada!");
           if (done.length === 16) {
             grid.dataset.phase = "complete";
@@ -63,6 +66,7 @@ window.ArcadeGames.memory = function ({ stage, set }) {
             grid.children[n].classList.remove("open");
             syncCard(n, "hidden");
           });
+          window.ArcadeFX?.miss();
           set(turns, "No coinciden · probá otra vez");
         }
         open = [];
@@ -347,6 +351,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
     if (i < 0) i = findWin(1);
     if (i < 0) i = empty[Math.floor(Math.random() * empty.length)];
     lastMove = i;
+    window.ArcadeFX?.hit();
     board[i] = 2;
     after(2);
   }
@@ -369,6 +374,7 @@ window.ArcadeGames.tic = function ({ stage, set, ticWinningLine }) {
   function play(i) {
     if (over || turn !== 1 || board[i]) return;
     lastMove = i;
+    window.ArcadeFX?.hit(true);
     board[i] = 1;
     after(1);
     if (!over) pending = playClock.later(cpu, 300);
@@ -402,6 +408,7 @@ window.ArcadeGames.connect = function ({ stage, set, connectWinningLine }) {
       if (!a[i]) {
         lastMove = i;
         a[i] = p;
+        window.ArcadeFX?.hit(p === 1);
         return true;
       }
     }

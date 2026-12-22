@@ -40,7 +40,9 @@
   // Narrow Runner headers keep the audio action in this menu only.
   if (game === "rem_runner" && muted) {
     const compact = matchMedia("(max-width: 379px)");
-    const syncMute = () => { muted.hidden = compact.matches; };
+    const syncMute = () => {
+      muted.hidden = compact.matches;
+    };
     compact.addEventListener("change", syncMute);
     syncMute();
   }
@@ -73,21 +75,93 @@
       if (context.state === "suspended") context.resume().catch(() => {});
     } catch {}
   }
-  function play(notes) {
+  // Timbre, home pitch, interval and note length. One audio context per page.
+  const voices = {
+    snake: ["triangle", 523, 1.5, 0.09],
+    pong: ["sine", 294, 2, 0.07],
+    breakout: ["square", 392, 1.5, 0.055],
+    dodge: ["sawtooth", 147, 2, 0.08],
+    merge: ["sine", 330, 1.25, 0.15],
+    connect: ["triangle", 196, 1.5, 0.12],
+    tic: ["square", 440, 1.33, 0.06],
+    memory: ["sine", 659, 1.5, 0.19],
+    simon: ["triangle", 262, 1.5, 0.22],
+    reaction: ["square", 587, 2, 0.08],
+    whack: ["triangle", 247, 2, 0.07],
+    math: ["sine", 494, 1.5, 0.12],
+    maze: ["triangle", 370, 1.33, 0.16],
+    rps: ["square", 220, 1.5, 0.08],
+    tetris: ["square", 349, 1.25, 0.065],
+    rem_runner: ["triangle", 311, 2, 0.095],
+  };
+  const [wave, root, interval, length] = voices[game] || voices.snake;
+  document.body.dataset.voice = `${wave}-${root}`;
+  const panorama = new Image();
+  if (Object.hasOwn(voices, game)) {
+    const nested = game === "tetris" || game === "rem_runner";
+    panorama.src = `${nested ? "../" : ""}assets/worlds/${game}.png`;
+    document.body.dataset.scene = panorama.src;
+    document.body.style.setProperty("--panorama", `url("${panorama.src}")`);
+  }
+  const active = new Set();
+  function play(notes, duration = length) {
     if (!sound || context?.state !== "running" || document.hidden) return;
     notes.forEach((freq, i) => {
-      const t = context.currentTime + i * 0.08,
-        osc = context.createOscillator(),
+      if (active.size >= 12) return;
+      const t = context.currentTime + i * Math.min(0.082, duration * 0.8);
+      const osc = context.createOscillator(),
         gain = context.createGain();
-      osc.type = "square";
+      osc.type = wave;
       osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.022, t);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.105);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(
+        wave === "sine" ? 0.052 : 0.025,
+        t + 0.004,
+      );
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
       osc.connect(gain).connect(context.destination);
+      active.add(osc);
+      osc.onended = () => {
+        active.delete(osc);
+        osc.disconnect();
+        gain.disconnect();
+      };
       osc.start(t);
-      osc.stop(t + 0.11);
+      osc.stop(t + duration + 0.005);
     });
   }
+  function silence() {
+    for (const osc of active) osc.stop();
+    active.clear();
+  }
+  window.ArcadeFX = {
+    pad(index) {
+      play([[262, 330, 392, 523][index]]);
+    },
+    tone(freq, duration) {
+      play([freq], duration);
+    },
+    hit(high = false) {
+      play([high ? root * interval : root]);
+    },
+    reward() {
+      play([root, root * interval, root * 2]);
+    },
+    miss() {
+      play([root, root * 0.67]);
+    },
+    backdrop(ctx, x, y, width, height, alpha) {
+      if (!panorama.naturalWidth) return;
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(panorama, x, y, width, height);
+      ctx.restore();
+    },
+  };
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) silence();
+  });
   function buzz() {
     if (haptic && navigator.userActivation?.hasBeenActive)
       navigator.vibrate?.(9);
@@ -103,13 +177,26 @@
         )
       ) {
         buzz();
-        if (!muted) play([280]);
+        if (
+          ![
+            "simon",
+            "tic",
+            "connect",
+            "rem_runner",
+            "whack",
+            "math",
+            "rps",
+            "maze",
+          ].includes(game)
+        )
+          play([root * 0.75], 0.052);
       }
     },
     true,
   );
   function setSound(on) {
     sound = on;
+    if (!on) silence();
     store("rem-sound", on ? "on" : "off");
     sync();
     if (on) unlock();
@@ -140,6 +227,7 @@
   let resumeNative = false;
   function options() {
     if (menu.open) return;
+    silence();
     if (stage) playClock.pause();
     else if (pause.textContent !== "Continuar") {
       pause.click();
@@ -275,26 +363,33 @@
     previousLabel = label;
     const next = parseInt(label) || 0;
     // Turn labels, elapsed time and attempts are not achievements.
-    if (!motion.matches && next > prev && !["maze", "dodge", "memory", "reaction"].includes(game))
-      score.animate?.(
-        [{ scale: "1" }, { scale: "1.09" }, { scale: "1" }],
-        { duration: 180, easing: "ease-out" },
-      );
+    if (
+      !motion.matches &&
+      next > prev &&
+      !["maze", "dodge", "memory", "reaction"].includes(game)
+    )
+      score.animate?.([{ scale: "1" }, { scale: "1.09" }, { scale: "1" }], {
+        duration: 180,
+        easing: "ease-out",
+      });
     if (
       next > prev &&
       (game !== "dodge" || Math.floor(next / 100) > Math.floor(prev / 100)) &&
-      !["memory", "maze", "reaction", "simon"].includes(game) &&
+      ["snake", "merge", "tetris", "breakout", "dodge", "pong"].includes(
+        game,
+      ) &&
       !ArcadeScores.current?.done &&
       performance.now() - last > 400
     ) {
       last = performance.now();
-      if (!muted) play([660, 990]);
+      play([root, root * interval]);
     }
     prev = next;
   }).observe(score, { childList: true, characterData: true, subtree: true });
   window.addEventListener("runstart", () => {
+    silence();
     clearTimeout(hide);
-    document.querySelectorAll(".neo-pixel").forEach(pixel => pixel.remove());
+    document.querySelectorAll(".neo-pixel").forEach((pixel) => pixel.remove());
     banner.hidden = true;
     prev = 0;
   });
@@ -330,11 +425,12 @@
       buzz();
     }
     play(
-      record
+      (record
         ? [523, 659, 784, 1047, 1319]
         : win
           ? [523, 659, 784, 1047]
-          : [392, 294, 196],
+          : [392, 294, 196]
+      ).map((note) => note * (root / 392)),
     );
   });
 })();

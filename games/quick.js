@@ -36,6 +36,7 @@ window.ArcadeGames.whack = function ({ stage, score, status, set }) {
       hits++;
       combo++;
       pts += combo;
+      window.ArcadeFX?.hit(combo >= 3);
       b.classList.remove("active");
       b.dataset.state = "hit";
       b.dataset.combo = "+" + combo;
@@ -131,6 +132,7 @@ window.ArcadeGames.simon = function ({ stage, set }) {
   lock(true);
   function pulse(i) {
     let b = pads.children[i];
+    window.ArcadeFX?.pad(i);
     b.classList.add("active");
     timers.push(playClock.later(() => b.classList.remove("active"), 280));
   }
@@ -254,6 +256,9 @@ window.ArcadeGames.rps = function ({ stage, score, status, set }) {
       cpuSlot.textContent = "CPU · " + words[cpu];
       b.dataset.picked = "true";
       wrap.dataset.outcome = ["tie", "player", "cpu"][d];
+      if (d === 1) window.ArcadeFX?.reward();
+      else if (d === 0) window.ArcadeFX?.hit();
+      else window.ArcadeFX?.miss();
       if (d === 1) {
         wins++;
         text.textContent = `VOS · ${words[v[1]]} vence a ${words[cpu]}`;
@@ -346,12 +351,14 @@ window.ArcadeGames.math = function ({ stage, set }) {
             pts++;
             wrap.dataset.streak = ++streak;
           }
+          window.ArcadeFX?.hit(firstTry);
           btn.dataset.state = "solved";
           [...options.children].forEach((b) => (b.disabled = true));
           const message = streak > 1 ? `¡Racha de ${streak}! +1` : "¡Correcto! +1";
           set(pts, firstTry ? message : "¡Correcto! Sin punto");
           timer = playClock.later(next, 360);
         } else {
+          window.ArcadeFX?.miss();
           firstTry = false;
           streak = 0;
           wrap.dataset.streak = "0";
@@ -403,6 +410,7 @@ window.ArcadeGames.reaction = function ({ stage, set }) {
   b.onclick = () => {
     if (state === "waiting") {
       playClock.cancel(timer);
+      window.ArcadeFX?.miss();
       paint("early", "MUY PRONTO");
       set("—", "Muy pronto · esperá la señal");
       timer = playClock.later(arm, 900);

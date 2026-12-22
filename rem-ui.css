@@ -979,7 +979,7 @@ body[data-ui][data-game="tetris"] .game-first-identity h1::before {
     height: calc((100cqh - 100cqw) / 2);
     background:
       linear-gradient(#0c0a1d, transparent 90%),
-      url(assets/neo/city.png) 80% 65% / cover;
+      var(--panorama) center bottom / 100% 100% no-repeat;
     image-rendering: pixelated;
     opacity: 0.72;
     pointer-events: none;
@@ -1003,7 +1003,7 @@ body[data-game="reaction"] { --sprite: url(assets/neo/reaction.png); }
     background:
       var(--sprite) center 8% / 54px 48px no-repeat,
       linear-gradient(#100d26 0%, transparent 23%, #120d2d 80%, transparent),
-      url(assets/neo/city.png) center bottom / 100% auto no-repeat,
+      var(--panorama) center bottom / 100% auto no-repeat,
       radial-gradient(#7858ae88 1px, transparent 1px) 0 0/16px 16px,
       radial-gradient(ellipse at top, #472175, #100d26 70%);
     image-rendering: pixelated;
@@ -1046,7 +1046,7 @@ body[data-game="maze"] #stage .maze-progress [aria-current="step"] {
 }
 body[data-ui][data-game="tetris"] .board-wrap #overlay {
   background: linear-gradient(#120d2cb3, #160e35 47%, #1a1137 71%, #19103a33),
-    url(assets/neo/city.png) 75% bottom / auto 24% no-repeat #100d26;
+    var(--panorama) center bottom / 100% auto no-repeat #100d26;
 }
 body[data-ui][data-game="tetris"] .board-wrap #overlay-title {
   color: #62ffce;
@@ -1651,3 +1651,38 @@ body[data-game="maze"] #stage .maze-progress [aria-current] {
 }
 @keyframes reveal-pick { from { rotate: -14deg; scale: .7; } 65% { rotate: 6deg; scale: 1.12; } }
 @keyframes result-ring { from { box-shadow: 0 0 0 2px #ffdf78; } to { box-shadow: 0 0 0 14px transparent; } }
+
+/* Artwork stays below controls and never changes board geometry. */
+body[data-ui][data-game="maze"][data-scene] .game-first-stage #stage {
+  background: var(--panorama) center bottom / 100% auto no-repeat #0d0920;
+  image-rendering: pixelated;
+}
+@media (max-height: 639px), (min-aspect-ratio: 2/3) {
+  body[data-ui][data-scene]:has(#stage :is(.memory-grid, .tic-grid, .merge-grid,
+    .connect-wrap, .whack-grid, .simon-wrap, .math-wrap, .rps-wrap, .reaction-box))
+    .game-first-stage #stage {
+    background: linear-gradient(#100d2600, #100d2655),
+      var(--panorama) center bottom / 100% auto no-repeat #100d26;
+    image-rendering: pixelated;
+  }
+}
+/* Faces change only after the pair is confirmed. Keep the letter as a second cue. */
+body[data-ui][data-game="memory"] #stage .memory-card:is(.open, .done) {
+  font: 800 clamp(11px, 1.7svh, 15px)/1 system-ui;
+  grid-template-rows: 63% 25%;
+  align-content: center;
+}
+#stage .memory-card:is(.open, .done)::before {
+  content: "";
+  height: 94%; aspect-ratio: 1;
+  background: url(assets/worlds/pals.png) var(--pal) 0 / 800% 200% no-repeat;
+  image-rendering: pixelated;
+}
+#stage .memory-card.done::before { background-position-y: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  #stage .hole.active::before { animation: pop-alien 170ms steps(4); }
+}
+@keyframes pop-alien {
+  from { scale: .75 .6; translate: 0 12%; }
+  70% { scale: .92 1.1; }
+}

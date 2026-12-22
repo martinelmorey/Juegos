@@ -22,6 +22,7 @@ window.ArcadeGames.snake = function ({
   nextSnakeFood,
 }) {
   let clean = () => {};
+  const showHorizon = matchMedia("(max-aspect-ratio: 2/3) and (min-height: 640px)");
   const c = canvas(400, 400),
     S = 20;
   c.canvas.setAttribute("aria-label", "Serpentario de energía REM");
@@ -92,6 +93,7 @@ window.ArcadeGames.snake = function ({
       c.canvas.dataset.direction = dir.x + "," + dir.y;
     }
     paintArena(c, 400, 400);
+    if (!showHorizon.matches) window.ArcadeFX?.backdrop(c, 9, 250, 382, 141, .28);
     if (food) {
       c.save();
       c.shadowColor = "#ff719f";
@@ -168,7 +170,8 @@ window.ArcadeGames.snake = function ({
     c.fillStyle = "#020604";
     for (let side of [-1, 1]) {
       c.beginPath();
-      c.arc(fx + px * side * 4, fy + py * side * 4, 2, 0, 7);
+      const excited = !arcadeMotion.matches && burst && t - burst.at < 240;
+      c.arc(fx + px * side * 4, fy + py * side * 4, excited ? 3 : 2, 0, 7);
       c.fill();
     }
     c.strokeStyle = "#ff719f";
@@ -285,6 +288,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
         Math.min(10, ball.dy + (ball.y - (me + paddleH / 2)) * 0.03),
       );
       flash = { type: "hit", at: time, x: ball.x, y: ball.y };
+      window.ArcadeFX?.hit(true);
       set(player + " — " + cpu, "¡Golpe!");
     }
     if (
@@ -297,6 +301,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
       ball.dx = -Math.min(11, Math.abs(ball.dx) * 1.045);
       ball.dy += (ball.y - (ai + paddleH / 2)) * 0.03;
       flash = { type: "hit", at: time, x: ball.x, y: ball.y };
+      window.ArcadeFX?.hit();
       set(player + " — " + cpu, "CPU devuelve");
     }
     if (ball.x < 0) {
@@ -322,6 +327,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     bg.addColorStop(1, "#271043");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
+    window.ArcadeFX?.backdrop(c, 0, H - 205, W, 205, .48);
     c.strokeStyle = "rgba(152,92,247,.3)";
     c.lineWidth = 2;
     for (let y = 74; y < H; y += 74) {
@@ -482,6 +488,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
           Math.min(8, ball.dx + (ball.x - (pad + 45)) * 0.035),
         );
         if (Math.abs(ball.dx) < 1) ball.dx = ball.dx < 0 ? -1 : 1;
+        window.ArcadeFX?.hit();
         burst = { x: ball.x, y: paddleY, at: time, type: "paddle" };
       }
       for (const brick of br) {
@@ -523,6 +530,7 @@ window.ArcadeGames.breakout = function ({ set, canvas, roundRect }) {
     bg.addColorStop(1, "#0a0a21");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
+    window.ArcadeFX?.backdrop(c, 0, H - 280, W, 160, .42);
     c.fillStyle = "rgba(152,92,247,.08)";
     for (let y = 0; y < H; y += 34) c.fillRect(0, y, W, 1);
     c.strokeStyle = "#4deec7";
@@ -675,6 +683,7 @@ window.ArcadeGames.dodge = function ({
     }
     rocks = rocks.filter((r) => r.y < H + 50);
     if (event.nearMiss) {
+      if (feedback !== "¡Casi!") window.ArcadeFX?.hit(true);
       feedback = "¡Casi!";
       set(Math.floor(distance), "¡Casi! Esquivaste por poco");
     }
@@ -687,6 +696,7 @@ window.ArcadeGames.dodge = function ({
     bg.addColorStop(1, "#30134c");
     c.fillStyle = bg;
     c.fillRect(0, 0, W, H);
+    window.ArcadeFX?.backdrop(c, 0, H * .48, W, 160, .52);
     for (let i = 0; i < 60; i++) {
       c.globalAlpha = 0.45 + (i % 4) * 0.15;
       c.fillStyle = i % 7 ? "#fff" : "#4deec7";

@@ -91,9 +91,11 @@ window.ArcadeGames.maze = function ({
       ny = player.y + dy;
     if (grid[ny] && grid[ny][nx] !== 1) {
       player = { x: nx, y: ny };
+      window.ArcadeFX?.hit((nx + ny) % 2);
       if (player.x === goal.x && player.y === goal.y) {
         if (level === 3) finish();
         else {
+          window.ArcadeFX?.reward();
           level++;
           load();
         }

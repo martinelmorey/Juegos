@@ -22,7 +22,6 @@ const saveKey = "rem-runner-v3",
     } catch {}
     return defaultSave;
   })();
-let audioContext;
 const keys = {},
   W = 960,
   H = 540;
@@ -51,19 +50,7 @@ function persist() {
   } catch {}
 }
 function sound(freq = 220, duration = 0.06) {
-  if (save.muted || !window.AudioContext) return;
-  if (!audioContext) audioContext = new AudioContext();
-  let o = audioContext.createOscillator(),
-    g = audioContext.createGain();
-  o.frequency.value = freq;
-  g.gain.value = 0.035;
-  o.connect(g).connect(audioContext.destination);
-  o.start();
-  g.gain.exponentialRampToValueAtTime(
-    0.001,
-    audioContext.currentTime + duration,
-  );
-  o.stop(audioContext.currentTime + duration);
+  if (!save.muted) window.ArcadeFX?.tone(freq, duration);
 }
 function setMessage(text) {
   message.textContent = text;
@@ -157,6 +144,7 @@ function repair(hit, color, kind) {
     score += 150;
     quality = Math.min(100, quality + 4);
     setMessage("REPARACIÓN PERFECTA +150");
+    window.ArcadeFX?.reward();
     addParticles(hit[0], hit[1], color, 18);
   } else {
     quality = Math.max(0, quality - 8);
@@ -166,6 +154,7 @@ function repair(hit, color, kind) {
 function fire() {
   if (scene !== "level" || paused || player.ink < 1) return;
   player.ink--;
+  sound(215 + ink * 90, .055);
   let color = inks[ink].color;
   projectiles.push({
     x: player.x + player.w / 2,
@@ -223,7 +212,6 @@ function finish() {
     (levelIndex === 2 ? " · CUPÓN REM20OFF" : "");
   rewardPanel.hidden = false;
   setMessage(grade + " · Pedido completado");
-  sound(620, 0.18);
   updateHud();
 }
 function update(dt) {
@@ -239,6 +227,7 @@ function update(dt) {
   if ((keys.ArrowUp || keys.KeyW || keys.Space) && player.ground) {
     player.vy = -10.5;
     player.ground = false;
+    window.ArcadeFX?.hit(true);
     addParticles(player.x + 15, player.y + 42, "#50ffbd", 6);
   }
   player.x = Math.max(0, Math.min(worldW - player.w, player.x + player.vx));
@@ -328,6 +317,7 @@ function drawWorkshop() {
   sky.addColorStop(1, "#160e32");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
+  window.ArcadeFX?.backdrop(ctx, 0, 180, W, 360, .85);
   ctx.fillStyle = "rgba(255,161,204,.62)";
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
@@ -406,6 +396,11 @@ function drawEnemy(e) {
   ctx.fillStyle = color === "#111" ? "#fff" : "#000";
   ctx.fillRect(x + 9, y + 10, 5, 5);
   ctx.fillRect(x + 21, y + 10, 5, 5);
+  ctx.fillRect(x + 7, y + 7, 5, 2);
+  ctx.fillRect(x + 22, y + 7, 5, 2);
+  ctx.fillRect(x + 13, y + 20, 9, 2);
+  ctx.fillRect(x + 11, y + 22, 2, 2);
+  ctx.fillRect(x + 22, y + 22, 2, 2);
   ctx.fillStyle = color;
   ctx.fillRect(x + 5, y + 29, 24, 4);
   ctx.restore();
@@ -432,7 +427,17 @@ function drawRunner() {
   ctx.fillStyle = "#171341";
   ctx.fillRect(x + 8, y + 7, 19, 9);
   ctx.fillStyle = "#fff";
-  ctx.fillRect(x + (player.face > 0 ? 17 : 11), y + 9, 7, 4);
+  const blink = !paused && !reduced.matches && player.ground && performance.now() % 3300 < 100;
+  const eye = x + (player.face > 0 ? 17 : 11);
+  ctx.fillRect(eye, y + 10, 7, blink ? 1 : 4);
+  if (!player.ground) ctx.fillRect(eye + 2, y + 8, 3, 2);
+  ctx.fillStyle = "#171341";
+  if (!player.ground) ctx.fillRect(x + 16, y + 17, 3, 3);
+  else {
+    ctx.fillRect(x + 14, y + 18, 7, 2);
+    ctx.fillRect(x + 20, y + 16, 2, 2);
+  }
+  ctx.fillStyle = "#fff";
   ctx.fillRect(x + 10, y + 23, 8, 3);
   ctx.fillStyle = "#50ffbd";
   ctx.fillRect(x + 8, y + 37, 7, 7 + stride);
@@ -469,16 +474,8 @@ function drawLevel() {
     ctx.fill();
   }
   ctx.save();
-  // Mid-distance workshop skyline, behind the playable silhouettes.
-  for (let i = 0; i < 16; i++) {
-    const x = i * 84 - (reduced.matches ? 0 : camera * .24);
-    const y = 328 - (i * 47 % 100);
-    ctx.fillStyle = "#32195383";
-    ctx.fillRect(x, y, 78, H - y);
-    ctx.fillRect(x + 12, y - 15, 34, 15);
-    ctx.fillStyle = "#ffbc9977";
-    for (let w = 0; w < 4; w++) ctx.fillRect(x + 8 + w * 16, y + 12, 9, 6);
-  }
+  // The factory moves more slowly than the platforms.
+  window.ArcadeFX?.backdrop(ctx, reduced.matches ? 0 : -camera * .15, 135, 1080, 405, .64);
   ctx.scale(1.35, 1.35);
   ctx.translate(-camera, -80);
   level.platforms.forEach((p) => {

@@ -154,3 +154,103 @@ test("Math Sprint streak counts first attempts and resets after a mistake", asyn
     );
   });
 });
+
+test("Each game loads a unique pixel panorama and has its own voice", async () => {
+  const { routes } = require("./routes");
+  const browser = await chromium.launch(),
+    server = await startStaticServer();
+  try {
+    const p = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const scenes = new Set(),
+      voices = new Set();
+    for (const { path, name } of routes.slice(1)) {
+      await p.goto(server.baseURL + path);
+      const info = await p.evaluate(async () => {
+        const img = new Image();
+        img.src = document.body.dataset.scene;
+        await img.decode();
+        return [
+          img.src,
+          img.naturalWidth,
+          img.naturalHeight,
+          document.body.dataset.voice,
+        ];
+      });
+      assert.ok(
+        info[0].endsWith("/assets/worlds/" + name.replace("-", "_") + ".png"),
+        name,
+      );
+      assert.deepEqual(info.slice(1, 3), [160, 60]);
+      assert.ok(info[3]);
+      scenes.add(info[0]);
+      voices.add(info[3]);
+    }
+    assert.equal(scenes.size, 16);
+    assert.equal(voices.size, 16);
+  } finally {
+    await browser.close();
+    await server.close();
+  }
+});
+
+test("Simon plays four distinct tones and respects the sound switch", async () => {
+  await mobile("simon", async (p) => {
+    await p.evaluate(() => {
+      const start = OscillatorNode.prototype.start;
+      window.tones = [];
+      OscillatorNode.prototype.start = function (...args) {
+        window.tones.push(this.frequency.value);
+        return start.apply(this, args);
+      };
+    });
+    await p.tap(".simon-start");
+    await p.waitForSelector(".simon-wrap[data-phase=input]");
+    const tones = () =>
+      p.evaluate(() => {
+        window.tones = [];
+        for (let i = 0; i < 4; i++) window.ArcadeFX.pad(i);
+        return window.tones;
+      });
+    assert.equal(new Set(await tones()).size, 4);
+    await p.tap("#neo-open");
+    await p.tap("#neo-sound");
+    await p.tap("#neo-continue");
+    assert.deepEqual(await tones(), []);
+  });
+});
+
+test("Memory reveals faces only on selected cards and smiles on a match", async () => {
+  await mobile("memory", async (p) => {
+    await p.evaluate(() => {
+      const random = Math.random;
+      Math.random = () => 0.5;
+      document.querySelector("#restart").click();
+      Math.random = random;
+    });
+    const cards = p.locator(".memory-card");
+    const face = () =>
+      cards.first().evaluate((c) => {
+        const style = getComputedStyle(c, "::before");
+        return [
+          style.backgroundImage.includes("pals.png"),
+          style.backgroundPositionY,
+        ];
+      });
+    assert.equal((await face())[0], false);
+    await cards.first().tap();
+    assert.deepEqual(await face(), [true, "0px"]);
+    await cards.nth(8).tap();
+    await p.waitForSelector(".memory-card.done");
+    assert.deepEqual(await face(), [true, "100%"]);
+    assert.equal(
+      await p
+        .locator('.memory-card[data-state=hidden][style*="--pal"]')
+        .count(),
+      0,
+    );
+  });
+});
