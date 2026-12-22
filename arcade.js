@@ -25,7 +25,7 @@
       "04",
       "Breakout",
       "Destruí todos los bloques antes de que la pelota caiga.",
-      "Arrastrá la paleta o mantené ← y →.",
+      "Arrastrá · los + cargan el láser.",
     ],
     memory: [
       "05",
@@ -43,7 +43,7 @@
       "07",
       "Astro Dodge",
       "Pilotá entre los meteoritos el mayor tiempo posible.",
-      "Arrastrá la nave o mantené ← y →.",
+      "Arrastrá · juntá + para protegerte.",
     ],
     connect: [
       "08",

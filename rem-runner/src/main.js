@@ -59,7 +59,10 @@ function updateHud() {
   // Avoid waking layout and score observers on every physics tick.
   const points = score + " PTS";
   const grade = "CALIDAD REM " + Math.max(0, Math.round(quality)) + "%";
-  const label = scene === "workshop" ? "Taller central" : level.name + " · " + inks[ink].name;
+  const label =
+    scene === "workshop"
+      ? "Taller central"
+      : level.name + " · " + inks[ink].name;
   if (scoreEl.textContent !== points) scoreEl.textContent = points;
   if (qualityEl.textContent !== grade) qualityEl.textContent = grade;
   if (levelEl.textContent !== label) levelEl.textContent = label;
@@ -80,6 +83,17 @@ function startLevel(i) {
   rewardPanel.hidden = true;
   levelIndex = i;
   level = structuredClone(LEVELS[i]);
+  canvas.dataset.level = i + 1;
+  canvas.dataset.shield = "empty";
+  canvas.dataset.boost = "empty";
+  canvas.dataset.stamps = "0";
+  canvas.dataset.jump = "ground";
+  level.items.push(
+    [135, 445, "shield"],
+    [460, 445, "boost"],
+    [970, 445, "shield"],
+  );
+  level.stamps = 0;
   level.platforms.push(
     [960, 470, 640, 70],
     [1010, 390, 130, 24],
@@ -105,12 +119,20 @@ function startLevel(i) {
     vy: 0,
     ground: false,
     face: 1,
-    health: 3,
+    protectedMs: 0,
+    shield: false,
+    wings: false,
+    extraJump: false,
+    refill: 0,
     ink: 30,
   };
   ((bossHP = 6), (checkpoint = 35));
   scene = "level";
-  setMessage(level.tutorial);
+  setMessage(
+    level.boss
+      ? "Jefe · dispará tinta reveladora en el aire"
+      : "Juntá 3 piezas · recargá tinta y calidad",
+  );
   updateHud();
 }
 function resetLevel() {
@@ -154,7 +176,7 @@ function repair(hit, color, kind) {
 function fire() {
   if (scene !== "level" || paused || player.ink < 1) return;
   player.ink--;
-  sound(215 + ink * 90, .055);
+  sound(215 + ink * 90, 0.055);
   let color = inks[ink].color;
   projectiles.push({
     x: player.x + player.w / 2,
@@ -171,6 +193,29 @@ function collect() {
     let item = level.items[i],
       box = { x: item[0] - 12, y: item[1] - 12, w: 24, h: 24 };
     if (rect(player, box)) {
+      if (item[2] === "shield" || item[2] === "boost") {
+        const shield = item[2] === "shield";
+        canvas.dataset[item[2]] = "ready";
+        if (shield) player.shield = true;
+        else player.wings = player.extraJump = true;
+        setMessage(
+          shield
+            ? "Escudo · absorbe un choque"
+            : "Alas · tocá salto otra vez en el aire",
+        );
+        window.ArcadeFX?.reward();
+        level.items.splice(i, 1);
+        addParticles(item[0], item[1], shield ? "#ffdd67" : "#62eeff", 10);
+        continue;
+      }
+      level.stamps++;
+      canvas.dataset.stamps = level.stamps;
+      if (level.stamps === 3) {
+        quality = Math.min(100, quality + 15);
+        player.ink = 30;
+        setMessage("3 piezas · tinta llena y +15 calidad");
+        window.ArcadeFX?.reward();
+      }
       let points =
         item[2] === "package"
           ? 200
@@ -216,6 +261,16 @@ function finish() {
 }
 function update(dt) {
   if (scene !== "level" || paused) return;
+  player.protectedMs = Math.max(0, player.protectedMs - dt);
+  // Never leave the last level unwinnable after running out of ink.
+  if (level.boss && bossHP > 0 && !player.ink) {
+    player.refill += dt;
+    if (player.refill >= 1800) {
+      player.ink = 6;
+      player.refill = 0;
+      setMessage("Recarga · usá tinta reveladora");
+    }
+  } else player.refill = 0;
   let run = keys.Shift ? 1.55 : 1,
     dir =
       (keys.ArrowLeft || keys.KeyA ? -1 : 0) +
@@ -225,6 +280,7 @@ function update(dt) {
   player.vx = Math.max(-5.2 * run, Math.min(5.2 * run, player.vx));
   if (dir) player.face = dir;
   if ((keys.ArrowUp || keys.KeyW || keys.Space) && player.ground) {
+    canvas.dataset.jump = "single";
     player.vy = -10.5;
     player.ground = false;
     window.ArcadeFX?.hit(true);
@@ -244,10 +300,19 @@ function update(dt) {
       player.x + player.w > platform.x &&
       player.x < platform.x + platform.w
     ) {
-      if (player.vy > 2) addParticles(player.x + player.w / 2, platform.y - 4, "#fbdcaa", 8, true);
+      if (player.vy > 2)
+        addParticles(
+          player.x + player.w / 2,
+          platform.y - 4,
+          "#fbdcaa",
+          8,
+          true,
+        );
       player.y = platform.y - player.h;
       player.vy = 0;
       player.ground = true;
+      if (canvas.dataset.jump !== "ground") canvas.dataset.jump = "ground";
+      player.extraJump = player.wings;
     }
   });
   if (player.x > 820) checkpoint = Math.max(checkpoint, 820);
@@ -262,8 +327,23 @@ function update(dt) {
   collect();
   level.enemies.forEach((e) => {
     e[0] += Math.sin(performance.now() * 0.002 + e[0]) * 0.6;
-    if (rect(player, { x: e[0], y: e[1], w: 34, h: 30 })) {
-      quality = Math.max(0, quality - 0.16 * dt);
+    if (
+      !player.protectedMs &&
+      rect(player, { x: e[0], y: e[1], w: 34, h: 30 })
+    ) {
+      if (player.shield) {
+        player.shield = false;
+        canvas.dataset.shield = "spent";
+        player.protectedMs = 700;
+        setMessage("Escudo consumido · seguí corriendo");
+        window.ArcadeFX?.miss();
+        addParticles(player.x + 15, player.y + 18, "#ffdd67", 9);
+        return;
+      }
+      player.protectedMs = 600;
+      quality = Math.max(0, quality - 12);
+      window.ArcadeFX?.miss();
+      setMessage("Choque · calidad -12");
       player.x -= player.face * 2;
     }
   });
@@ -277,7 +357,7 @@ function update(dt) {
       repair(hit, p.color, p.kind);
       return false;
     }
-    if (level.boss && p.x > 760 && p.x < 870 && p.y < 235) {
+    if (level.boss && bossHP > 0 && p.x > 760 && p.x < 870 && p.y < 235) {
       if (p.kind === 1) {
         bossHP--;
         score += 100;
@@ -303,10 +383,16 @@ function update(dt) {
     p.x += p.vx;
     p.y += p.vy;
     p.vy += 0.15;
-    p.life -= p.dust ? .068 : .025;
+    p.life -= p.dust ? 0.068 : 0.025;
     return p.life > 0;
   });
-  if (player.x > level.goal && (!level.boss || bossHP <= 0)) finish();
+  if (player.x > level.goal) {
+    if (!level.boss || bossHP <= 0) finish();
+    else if (!level.warned) {
+      level.warned = true;
+      setMessage("Volvé al jefe · dispará tinta reveladora en el aire");
+    }
+  }
   updateHud();
 }
 function drawWorkshop() {
@@ -317,7 +403,7 @@ function drawWorkshop() {
   sky.addColorStop(1, "#160e32");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
-  window.ArcadeFX?.backdrop(ctx, 0, 180, W, 360, .85);
+  window.ArcadeFX?.backdrop(ctx, 0, 180, W, 360, 0.85);
   ctx.fillStyle = "rgba(255,161,204,.62)";
   for (let i = 0; i < 5; i++) {
     ctx.beginPath();
@@ -361,7 +447,19 @@ function drawCollectible(item) {
   let color = type === "ink" ? "#50ffbd" : "#fff";
   glow(color, 12);
   ctx.fillStyle = color;
-  if (type === "package") {
+  if (type === "shield" || type === "boost") {
+    const shield = type === "shield";
+    ctx.fillStyle = shield ? "#ffdd67" : "#62eeff";
+    ctx.fillRect(x - 12, y - 12, 24, 24);
+    ctx.fillStyle = "#191332";
+    if (shield) {
+      ctx.fillRect(x - 8, y - 2, 16, 4);
+      ctx.fillRect(x - 2, y - 8, 4, 16);
+    } else {
+      for (let i = 0; i < 3; i++)
+        ctx.fillRect(x - 8 + i * 3, y + 2 - i * 4, 16 - i * 6, 4);
+    }
+  } else if (type === "package") {
     ctx.fillRect(x - 11, y - 9, 22, 18);
     ctx.fillStyle = "#50ffbd";
     ctx.fillRect(x - 2, y - 9, 4, 18);
@@ -408,7 +506,11 @@ function drawEnemy(e) {
 function drawRunner() {
   let x = player.x,
     y = player.y,
-    stride = !player.ground ? 3 : Math.abs(player.vx) > .15 && !paused && !reduced.matches ? Math.sin(performance.now() * .018) * 3 : 0;
+    stride = !player.ground
+      ? 3
+      : Math.abs(player.vx) > 0.15 && !paused && !reduced.matches
+        ? Math.sin(performance.now() * 0.018) * 3
+        : 0;
   ctx.save();
   if (player.ground) {
     ctx.fillStyle = "#100c36aa";
@@ -427,7 +529,11 @@ function drawRunner() {
   ctx.fillStyle = "#171341";
   ctx.fillRect(x + 8, y + 7, 19, 9);
   ctx.fillStyle = "#fff";
-  const blink = !paused && !reduced.matches && player.ground && performance.now() % 3300 < 100;
+  const blink =
+    !paused &&
+    !reduced.matches &&
+    player.ground &&
+    performance.now() % 3300 < 100;
   const eye = x + (player.face > 0 ? 17 : 11);
   ctx.fillRect(eye, y + 10, 7, blink ? 1 : 4);
   if (!player.ground) ctx.fillRect(eye + 2, y + 8, 3, 2);
@@ -451,8 +557,8 @@ function drawRunner() {
 function drawLevel() {
   let sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#120f38");
-  sky.addColorStop(0.62, "#933396");
-  sky.addColorStop(0.63, "#ff896d");
+  sky.addColorStop(0.62, ["#933396", "#136069", "#63299a"][levelIndex]);
+  sky.addColorStop(0.63, ["#ff896d", "#6de8df", "#ff6189"][levelIndex]);
   sky.addColorStop(1, "#392061");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, W, H);
@@ -475,7 +581,14 @@ function drawLevel() {
   }
   ctx.save();
   // The factory moves more slowly than the platforms.
-  window.ArcadeFX?.backdrop(ctx, reduced.matches ? 0 : -camera * .15, 135, 1080, 405, .64);
+  window.ArcadeFX?.backdrop(
+    ctx,
+    reduced.matches ? 0 : -camera * 0.15,
+    135,
+    1080,
+    405,
+    0.64,
+  );
   ctx.scale(1.35, 1.35);
   ctx.translate(-camera, -80);
   level.platforms.forEach((p) => {
@@ -513,7 +626,15 @@ function drawLevel() {
     ctx.fillRect(830, 172, 12, 12);
     ctx.fillStyle = "#fff";
     ctx.font = "700 12px monospace";
+    ctx.textAlign = "center";
     ctx.fillText("PIXEL " + bossHP, 818, 142);
+  }
+  if (player.shield || player.protectedMs) {
+    ctx.strokeStyle = player.protectedMs ? "#fff" : "#ffdd67";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(player.x + 15, player.y + 21, 30, 0, 7);
+    ctx.stroke();
   }
   drawRunner();
   projectiles.forEach((p) => {
@@ -531,6 +652,14 @@ function drawLevel() {
   ctx.font = "700 19px monospace";
   ctx.textAlign = "left";
   ctx.fillText("TINTA " + inks[ink].name + " " + player.ink, 18, 28);
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#ffdf80";
+  ctx.fillText(
+    `${player.extraJump ? "ALAS · " : ""}PIEZAS ${Math.min(level.stamps, 3)}/3`,
+    canvas.width - 16,
+    28,
+  );
+  ctx.textAlign = "left";
   if (paused) {
     ctx.fillStyle = "rgba(0,0,0,.8)";
     ctx.fillRect(0, 0, W, H);
@@ -550,7 +679,19 @@ function drawReward() {
   ctx.fillText("PEDIDO COMPLETADO", 480, 200);
   ctx.fillStyle = "#fff";
   ctx.font = "700 19px monospace";
-  ctx.fillText("TOCÁ PARA EL SIGUIENTE NIVEL", 480, 245);
+  ctx.fillText(
+    levelIndex === 2
+      ? "TOCÁ PARA VOLVER AL TALLER"
+      : "TOCÁ PARA EL SIGUIENTE NIVEL",
+    480,
+    245,
+  );
+  ctx.fillStyle = "#ffdd67";
+  ctx.fillText(
+    level.stamps >= 3 ? "★ COLECCIÓN COMPLETA" : `PIEZAS ${level.stamps}/3`,
+    480,
+    285,
+  );
 }
 const advance = fixedClock(update);
 function loop(time) {
@@ -567,7 +708,23 @@ function loop(time) {
 }
 function down(e) {
   if (e.target === nameEl) return;
-  keys[e.code || e.key] = true;
+  const key = e.code || e.key;
+  if (
+    scene === "level" &&
+    !paused &&
+    !keys[key] &&
+    !e.repeat &&
+    ["ArrowUp", "KeyW", "Space"].includes(key) &&
+    !player.ground &&
+    player.extraJump
+  ) {
+    player.extraJump = false;
+    canvas.dataset.jump = "double";
+    player.vy = -8;
+    window.ArcadeFX?.hit(true);
+    addParticles(player.x + 15, player.y + 42, "#62eeff", 9);
+  }
+  keys[key] = true;
   if (e.code === "KeyZ") ink = (ink + 1) % 3;
   if (e.code === "KeyX") fire();
   if (e.code === "KeyE") fire();
@@ -613,16 +770,17 @@ canvas.addEventListener("pointerdown", (event) => {
     }
   }
 });
-const rankingLink = document.createElement('a');
-rankingLink.className = 'ranking-link';
-rankingLink.href = '/ranking/?juego=rem_runner';
-rankingLink.textContent = 'Ver ranking del juego →';
+const rankingLink = document.createElement("a");
+rankingLink.className = "ranking-link";
+rankingLink.href = "/ranking/?juego=rem_runner";
+rankingLink.textContent = "Ver ranking del juego →";
 rankingLink.hidden = true;
 saveRunner.after(rankingLink);
 ArcadeScores.ready.then(() => {
-  if (!nameEl.value && ArcadeScores.account?.alias) nameEl.value = ArcadeScores.account.alias;
+  if (!nameEl.value && ArcadeScores.account?.alias)
+    nameEl.value = ArcadeScores.account.alias;
 });
-nameEl.value = ArcadeScores.read('arcade-player-name') || '';
+nameEl.value = ArcadeScores.read("arcade-player-name") || "";
 saveRunner.onclick = async () => {
   saveRunner.disabled = true;
   const run = ArcadeScores.current;
@@ -632,7 +790,8 @@ saveRunner.onclick = async () => {
   saveRunner.disabled = result.ok;
   rankingLink.hidden = !result.ok;
 };
-if (ArcadeScores.read("rem-sound") !== null) save.muted = ArcadeScores.read("rem-sound") === "off";
+if (ArcadeScores.read("rem-sound") !== null)
+  save.muted = ArcadeScores.read("rem-sound") === "off";
 mute.onclick = () => {
   save.muted = !save.muted;
   mute.textContent = save.muted ? "Audio off" : "Audio";

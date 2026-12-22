@@ -319,7 +319,10 @@
       origin = e;
     });
     stage.addEventListener("lostpointercapture", () => (origin = null));
-    $("#hint").textContent = "Deslizá o usá las flechas.";
+    $("#hint").textContent =
+      game === "snake"
+        ? "Deslizá · dorada = cruzar un borde"
+        : "Deslizá o usá las flechas.";
   }
   if (game === "pong")
     $("#hint").textContent = "Mantené las flechas o arrastrá la paleta.";
