@@ -254,3 +254,30 @@ test("Memory reveals faces only on selected cards and smiles on a match", async 
     );
   });
 });
+
+test("The castle uses only free space below the playable map", async () => {
+  await mobile("maze", async (p) => {
+    for (const [width, height] of [
+      [390, 844],
+      [320, 568],
+      [568, 320],
+    ]) {
+      await p.setViewportSize({ width, height });
+      const info = await p.locator("#stage").evaluate((stage) => {
+        const art = getComputedStyle(stage, "::after");
+        return {
+          display: art.display,
+          art: parseFloat(art.height),
+          space:
+            stage.getBoundingClientRect().bottom -
+            stage.querySelector("canvas").getBoundingClientRect().bottom,
+        };
+      });
+      assert.ok(info.art <= info.space + 1);
+      if (width === 390) {
+        assert.equal(info.display, "block");
+        assert.ok(info.art > 80);
+      }
+    }
+  });
+});

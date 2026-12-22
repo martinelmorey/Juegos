@@ -1653,8 +1653,15 @@ body[data-game="maze"] #stage .maze-progress [aria-current] {
 @keyframes result-ring { from { box-shadow: 0 0 0 2px #ffdf78; } to { box-shadow: 0 0 0 14px transparent; } }
 
 /* Artwork stays below controls and never changes board geometry. */
-body[data-ui][data-game="maze"][data-scene] .game-first-stage #stage {
-  background: var(--panorama) center bottom / 100% auto no-repeat #0d0920;
+/* Only use spare space below the map; keep the stage and paths black. */
+body[data-ui][data-game="maze"][data-scene] .game-first-stage #stage::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+  height: clamp(0px, (100cqh - min(500px, 100cqw) - var(--strip) - var(--map-gap)) / 2, 37.5cqw);
+  background: var(--panorama) center bottom / 100% auto no-repeat;
   image-rendering: pixelated;
 }
 @media (max-height: 639px), (min-aspect-ratio: 2/3) {
