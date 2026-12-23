@@ -41,11 +41,19 @@
     }
   }
   function showMissions() {
-    const { game, goal, played, days, done } = ArcadeScores.missions();
+    const { game, goal, played, days, done, streak, best } =
+      ArcadeScores.missions();
+    $("#streak").textContent =
+      `Racha: ${streak} ${streak === 1 ? "día" : "días"} · Mejor: ${best}`;
+    const remaining = 3 - (streak % 3);
+    $("#streak-goal").textContent = ArcadeScores.cloud
+      ? ""
+      : `+30 XP en ${remaining} ${remaining === 1 ? "día más" : "días más"} de racha`;
     const daily = $("#daily");
     daily.href = gamePath(game);
     const label = document.createElement("span");
-    const target = game === "memory" ? `${goal} intentos o menos` : `${goal} puntos o más`;
+    const target =
+      game === "memory" ? `${goal} intentos o menos` : `${goal} puntos o más`;
     label.textContent = games.find(([id]) => id === game)[1] + " · " + target;
     const action = document.createElement("b");
     action.textContent = done ? "✓ Listo" : "Jugar →";
@@ -66,16 +74,20 @@
   }
   function refresh() {
     showMissions();
-    const data = ArcadeScores.progress();
+    const data = ArcadeScores.progress(),
+      xp = ArcadeScores.xp();
     const name = ArcadeScores.read("arcade-player-name");
-    renderProgress({
-      played: data.played,
-      alias: name,
-      avatar: ArcadeScores.read("rem-avatar"),
-    });
+    renderProgress(
+      {
+        played: data.played,
+        alias: name,
+        avatar: ArcadeScores.read("rem-avatar"),
+      },
+      xp,
+    );
     for (const [i, input] of [...form.elements.avatar].entries()) {
-      const required = (i - 4) * 5;
-      input.disabled = data.played < required;
+      const required = (i - 4) * 100;
+      input.disabled = xp < required;
       input.parentElement.dataset.locked = input.disabled
         ? "Nv. " + (i - 3)
         : "";
@@ -186,7 +198,10 @@
     if (!document.hidden && !$("#missions").hidden) showMissions();
   });
   ArcadeScores.ready.then((ok) => {
-    if (ok) refresh();
+    if (ok) {
+      refresh();
+      ArcadeScores.watchDay(showMissions);
+    }
   });
   window.addEventListener("pageshow", (event) => {
     if (event.persisted) location.reload();

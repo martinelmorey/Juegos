@@ -334,8 +334,7 @@
   document.body.append(banner);
   let last = 0,
     previousLabel = score.textContent,
-    prev = parseInt(previousLabel) || 0,
-    hide;
+    prev = parseInt(previousLabel) || 0;
   function burst(count) {
     if (motion.matches || !Element.prototype.animate) return;
     const rect = score.getBoundingClientRect();
@@ -391,7 +390,6 @@
   }).observe(score, { childList: true, characterData: true, subtree: true });
   window.addEventListener("runstart", () => {
     silence();
-    clearTimeout(hide);
     document.querySelectorAll(".neo-pixel").forEach((pixel) => pixel.remove());
     banner.hidden = true;
     prev = 0;
@@ -419,10 +417,8 @@
             ? "Ganó la CPU"
             : "Fin de partida";
     banner.dataset.kind = record ? "best" : win ? "win" : "end";
-    banner.textContent = (ArcadeScores.current.daily ? "★ Reto diario" : title) + " · " + ArcadeScores.format(game, n);
+    banner.textContent = title;
     banner.hidden = false;
-    clearTimeout(hide);
-    hide = setTimeout(() => (banner.hidden = true), 2600);
     if (record || win) {
       burst(record ? 18 : 10);
       buzz();

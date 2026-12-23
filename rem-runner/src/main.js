@@ -67,6 +67,9 @@ function updateHud() {
   if (qualityEl.textContent !== grade) qualityEl.textContent = grade;
   if (levelEl.textContent !== label) levelEl.textContent = label;
 }
+window.addEventListener("runner-retry", () => {
+  if (scene === "reward") startLevel(levelIndex);
+});
 function startLevel(i) {
   particles.length = 0;
   document.body.classList.remove("game-over");
@@ -245,6 +248,7 @@ function finish() {
           ? "CALIDAD ESTÁNDAR"
           : "ESTAMPADO FALLIDO";
   score += Math.round(Math.max(0, quality) * 5);
+  rewardPanel.dataset.next = levelIndex < 2 ? "Siguiente nivel" : "Volver al taller";
   ArcadeScores.finish(score);
   save.unlocked = Math.max(save.unlocked, Math.min(3, levelIndex + 2));
   save.best[levelIndex] = Math.max(save.best[levelIndex] || 0, quality);
@@ -256,6 +260,7 @@ function finish() {
     " PTS" +
     (levelIndex === 2 ? " · CUPÓN REM20OFF" : "");
   rewardPanel.hidden = false;
+  rewardPanel.scrollTop = 0;
   setMessage(grade + " · Pedido completado");
   updateHud();
 }
@@ -760,16 +765,21 @@ canvas.addEventListener("pointerdown", (event) => {
         : save.unlocked - 1,
     );
   } else if (scene === "reward") {
-    if (levelIndex < 2) startLevel(levelIndex + 1);
-    else {
-      rewardPanel.hidden = true;
-      scene = "workshop";
-      score = 0;
-      quality = 100;
-      updateHud();
-    }
+    advanceReward();
   }
 });
+function advanceReward() {
+  if (scene !== "reward") return;
+  if (levelIndex < 2) startLevel(levelIndex + 1);
+  else {
+    rewardPanel.hidden = true;
+    scene = "workshop";
+    score = 0;
+    quality = 100;
+    updateHud();
+  }
+}
+window.addEventListener("runner-next", advanceReward);
 const rankingLink = document.createElement("a");
 rankingLink.className = "ranking-link";
 rankingLink.href = "/ranking/?juego=rem_runner";

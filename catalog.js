@@ -52,16 +52,54 @@ document.querySelector("#random").onclick = () => {
   if (pool.length) pool[Math.floor(Math.random() * pool.length)].click();
 };
 function refresh() {
-  const now = new Date();
-  const day =
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
-  const [id, title] = games[day % games.length];
-  document.querySelector("h1").textContent = title;
-  document.querySelector("#featured").href = tiles.get(id).a.href;
+  const m = ArcadeScores.missions(),
+    xp = ArcadeScores.xp();
+  const pilot = document.querySelector("#pilot");
+  const avatar = ArcadeScores.read("rem-avatar");
+  pilot.querySelector("img").src =
+    `assets/neo/${avatarKeys.includes(avatar) ? avatar : "snake"}.png`;
+  pilot.querySelector("b").textContent =
+    ArcadeScores.read("arcade-player-name") || "Jugador 01";
+  pilot.querySelector("small").textContent =
+    `Nivel ${1 + Math.floor(xp / 100)} · ${xp} XP`;
+  pilot.querySelector("progress").value = xp % 100;
+  pilot.querySelector("strong").textContent =
+    `Racha · ${m.streak} ${m.streak === 1 ? "día" : "días"}`;
+  const params = new URLSearchParams(location.search);
+  const rival = params.get("duelo"),
+    mark = challengeMark(rival);
+  const duel = tiles.has(rival) && mark !== null;
+  const id = duel ? rival : m.game;
+  document.querySelector("h1").textContent = games.find(
+    ([key]) => key === id,
+  )[1];
+  document.querySelector("#daily-art").src = `assets/neo/${id}.png`;
+  document.querySelector("#daily-label").textContent = duel
+    ? "DESAFÍO DE AMIGOS"
+    : m.done
+      ? "★ RETO COMPLETADO"
+      : "RETO DEL DÍA" + (ArcadeScores.cloud ? "" : " · +50 XP");
+  document.querySelector("#goal").textContent = duel
+    ? challengeText(id, mark)
+    : m.done
+      ? "¡Volvé mañana por otro reto!"
+      : id === "memory"
+        ? `Hasta ${m.goal} intentos`
+        : `Sumá ${m.goal} puntos o más`;
+  const link = document.querySelector("#featured");
+  const path = new URL(tiles.get(id).a.href);
+  if (duel) path.searchParams.set("marca", mark);
+  link.href = path.href;
+  link.textContent = duel
+    ? "Aceptar desafío"
+    : m.done
+      ? "Jugar de nuevo"
+      : "Jugar";
+  document.querySelector("#back-daily").hidden = !duel;
   const recent = document.querySelector("#recent"),
     ids = list("rem-recent");
   recent.hidden = !ids.length;
-  recent.replaceChildren("Recientes");
+  recent.replaceChildren("Seguí jugando");
   for (const key of ids.slice(0, 4)) {
     const a = document.createElement("a");
     a.href = tiles.get(key).a.href;
@@ -71,4 +109,10 @@ function refresh() {
 }
 render();
 refresh();
+ArcadeScores.ready.then(refresh);
+ArcadeScores.watchDay(refresh);
 window.addEventListener("pageshow", refresh);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refresh();
+});
+window.addEventListener("storage", refresh);

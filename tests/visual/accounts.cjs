@@ -27,7 +27,7 @@ test("Guest XP counts a finish once, survives reload and unlocks a sprite", () =
     await p.evaluate(() => {
       for (let i = 0; i < 5; i++) {
         ArcadeScores.begin("memory");
-        ArcadeScores.finish(10);
+        ArcadeScores.finish(25);
         ArcadeScores.finish(12);
       }
     });

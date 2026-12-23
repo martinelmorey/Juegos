@@ -1,0 +1,204 @@
+#round-card:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(334px, 92vw);
+  height: fit-content;
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  padding: 18px;
+  text-align: center;
+  border: 1px solid #a780ff;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at top, #472785, transparent 65%), #110c29;
+  box-shadow:
+    0 8px 0 #070421,
+    0 15px 55px #020014cc;
+  color: #fff;
+  font: 600 14px/1.4 system-ui;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body.records-open #round-card {
+  display: none;
+}
+#round-card #neo-result:not([hidden]) {
+  display: block;
+  position: static;
+  transform: none;
+  animation: none;
+  max-width: none;
+  width: auto;
+  box-shadow: none;
+  background: none;
+  border: 0;
+  color: #a5ffde;
+  font: 700 14px/1.35 monospace;
+  padding: 0 24px;
+}
+#round-card #neo-result[data-kind="best"] {
+  color: #ffdd83;
+}
+#round-card .points {
+  display: block;
+  color: white;
+  font: 900 clamp(25px, 7vw, 34px)/1.3 monospace;
+  text-shadow: 2px 3px #7830c2;
+  margin: 4px auto;
+}
+#round-card .compare {
+  color: #dacfff;
+  font-size: 13px;
+}
+#round-card .reward {
+  margin: 10px 0 4px;
+  color: #ffde91;
+  font-size: 13px;
+}
+#round-card .track {
+  height: 7px;
+  border-radius: 5px;
+  background: #443369;
+  overflow: hidden;
+  margin: 6px 0 14px;
+}
+#round-card .track div {
+  background: #52ffc2;
+  height: 100%;
+  transform-origin: left;
+}
+#round-card.level-up .level {
+  color: #ffe478;
+}
+#round-card :is(button, a) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 6px;
+  box-sizing: border-box;
+  cursor: pointer;
+  border: 0;
+  border-radius: 8px;
+  background: #36285b;
+  color: #fff;
+  font: 700 14px system-ui;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: 0;
+  touch-action: manipulation;
+}
+#round-card .dismiss {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 44px;
+  font-size: 24px;
+  background: none;
+}
+#round-card .share[hidden] {
+  display: none;
+}
+#round-card .again {
+  background: #58ffbd;
+  color: #10092a;
+  margin: 0 0 8px;
+}
+body[data-ui][data-game] #reward-panel:not([hidden]) {
+  max-height: calc(100dvh - 72px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #100927;
+  color: white;
+}
+#reward-panel #round-card:not([hidden]) {
+  position: relative;
+  flex: none;
+  width: 100%;
+  padding: 8px;
+  max-height: none;
+  box-shadow: none;
+}
+#reward-panel > * {
+  flex-shrink: 0;
+}
+@media (max-height: 480px) {
+  #round-card:not([hidden]) {
+    width: min(436px, 90vw);
+    padding: 9px 16px;
+    max-height: calc(100dvh - 100px);
+  }
+  #round-card .points {
+    font-size: 22px;
+    margin: 0;
+  }
+  #round-card .reward {
+    margin: 2px 0;
+  }
+  #round-card .track {
+    margin: 4px 0 8px;
+  }
+  #round-card :is(.again, .share) {
+    display: inline-flex;
+    width: 48%;
+    vertical-align: top;
+    margin: 0;
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #round-card .points {
+    animation: score-pop 0.32s ease-out;
+  }
+  #round-card .track div {
+    animation: xp-fill 0.55s ease-out;
+  }
+  #round-card.level-up .level {
+    animation: level-shine 0.58s ease-in-out 2 alternate;
+  }
+}
+@keyframes score-pop {
+  from {
+    transform: scale(0.75);
+    opacity: 0.4;
+  }
+}
+@keyframes xp-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes level-shine {
+  to {
+    transform: scale(1.06);
+    text-shadow: 0 0 12px #ffa527;
+  }
+}
+#reward-panel #round-card :is(.again, .next-level) {
+  display: inline-flex;
+  vertical-align: top;
+  width: 49%;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+#reward-panel #round-card .next-level {
+  margin-right: 2%;
+  background: #58ffbd;
+  color: #10092a;
+}
+#reward-panel #round-card .again {
+  color: white;
+  background: #36285b;
+}
+#reward-panel #round-card .share {
+  width: 100%;
+}
+#reward-panel #grade {
+  color: #9affd4;
+}

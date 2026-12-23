@@ -11,7 +11,7 @@ function check(name, run) {
       const p = await browser.newPage({ baseURL: server.baseURL });
       p.setDefaultTimeout(3000);
       const errors = [];
-      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("pageerror", (e) => errors.push(e.stack));
       await run(p);
       assert.deepEqual(errors, []);
     } finally {
@@ -213,30 +213,135 @@ check(
   },
 );
 
-check("Daily missions reset at Uruguay midnight and count each day once", async p => {
-  await p.setViewportSize({width:320,height:568});
-  await p.clock.setFixedTime(new Date('2026-12-23T02:59:59Z'));
-  await p.goto('/mi-arcade/');
-  await p.locator('#daily').waitFor();
-  const before = await p.evaluate(() => {
-    const {game,goal} = ArcadeScores.missions();
-    for(let i=0;i<2;i++) {
-      ArcadeScores.begin(game);
-      ArcadeScores.finish(goal);
+check(
+  "Daily missions reset at Uruguay midnight and count each day once",
+  async (p) => {
+    await p.setViewportSize({ width: 320, height: 568 });
+    await p.clock.setFixedTime(new Date("2026-12-23T02:59:59Z"));
+    await p.goto("/mi-arcade/");
+    await p.locator("#daily").waitFor();
+    const before = await p.evaluate(() => {
+      const { game, goal } = ArcadeScores.missions();
+      for (let i = 0; i < 2; i++) {
+        ArcadeScores.begin(game);
+        ArcadeScores.finish(goal);
+      }
+      return ArcadeScores.missions();
+    });
+    assert.equal(before.days, 1);
+    await p.reload();
+    await p.getByText("✓ Listo").waitFor();
+    await p.clock.setFixedTime(new Date("2026-12-23T03:00:00Z"));
+    await p.reload();
+    await p.locator("#daily").waitFor();
+    const after = await p.evaluate(() => ArcadeScores.missions());
+    assert.equal(after.done, false);
+    assert.notEqual(after.game, before.game);
+    assert.equal(after.played.length, 1);
+    assert.equal(await p.locator("#badges span").count(), 3);
+    await p.locator("#daily").click();
+    assert.equal(await p.locator("body").getAttribute("data-game"), after.game);
+  },
+);
+
+check(
+  "Daily bonus, streak milestones and level survive reload without double rewards",
+  async (p) => {
+    const at = (day) =>
+      p.clock.setFixedTime(new Date(`2026-12-${day}T15:00:00Z`));
+    await at(23);
+    await p.goto("/");
+    const path = await p.locator("#featured").evaluate((a) => a.href);
+    await p.goto("/mi-arcade/");
+    assert.equal(await p.locator("#daily").evaluate((a) => a.href), path);
+    const finish = () =>
+      p.evaluate(() => {
+        const { game, goal } = ArcadeScores.missions();
+        ArcadeScores.begin(game);
+        ArcadeScores.finish(goal);
+        ArcadeScores.finish(goal);
+        const { streak, best, days, bonus } = ArcadeScores.missions();
+        return [streak, best, days, bonus, ArcadeScores.xp()];
+      });
+    assert.deepEqual(await finish(), [1, 1, 1, 50, 70]);
+    assert.deepEqual(await finish(), [1, 1, 1, 50, 90]);
+    await at(24);
+    assert.deepEqual(await finish(), [2, 2, 2, 100, 160]);
+    await p.reload();
+    assert.ok(await p.isEnabled("[value=tetris]"));
+    await at(25);
+    assert.deepEqual(await finish(), [3, 3, 3, 180, 260]);
+    await p.goto("/");
+    assert.match(await p.innerText("#daily-label"), /COMPLETADO/);
+    assert.match(await p.innerText("#pilot"), /Nivel 3 · 260 XP/);
+    await at(27);
+    assert.deepEqual(await finish(), [1, 3, 4, 230, 330]);
+  },
+);
+
+check(
+  "WhatsApp challenge round trip, inverted metric and retry on mobile",
+  async (p) => {
+    await p.setViewportSize({ width: 320, height: 568 });
+    await p.goto("/game.html?game=memory");
+    await p.evaluate(() => ArcadeScores.finish(16));
+    const share = new URL(await p.getAttribute("#round-card .share", "href"));
+    assert.equal(share.origin, "https://wa.me");
+    const link = new URL(share.searchParams.get("text").split("\n").pop());
+    assert.equal(link.origin, new URL(p.url()).origin);
+    await p.goto(link.href);
+    assert.match(await p.innerText("#goal"), /16 intentos o menos/);
+    await p.click("#featured");
+    await p.waitForSelector("#stage .memory-grid, #stage > *");
+    await p.evaluate(() => ArcadeScores.finish(12));
+    assert.match(await p.innerText("#round-card"), /Desafío superado/);
+    await p.setViewportSize({ width: 568, height: 320 });
+    await p.click("#round-card .again");
+    assert.equal(await p.isVisible("#round-card"), false);
+    await p.evaluate(() => ArcadeScores.finish(20));
+    assert.match(await p.innerText("#round-card"), /Probá otra vez/);
+    await p.goto("/?duelo=memory&marca=-1");
+    assert.equal(await p.isVisible("#back-daily"), false);
+  },
+);
+
+check(
+  "All catalog games show a result and share only the game and score",
+  async (p) => {
+    await p.goto("/");
+    const routes = await p.evaluate(() =>
+      games.map(([id]) => [id, gamePath(id)]),
+    );
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    for (const [id, path] of routes) {
+      await p.goto(path);
+      await p.evaluate((game) => {
+        ArcadeScores.begin(game);
+        const score =
+          {
+            memory: 12,
+            reaction: 245,
+            breakout: 20,
+            merge: 64,
+            rem_runner: 800,
+          }[game] ?? 1;
+        ArcadeScores.finish(score);
+        if (game === "rem_runner")
+          document.querySelector("#reward-panel").hidden = false;
+      }, id);
+      assert.ok(await p.isVisible("#round-card .share"), id);
+      const share = new URL(await p.getAttribute("#round-card .share", "href"));
+      const link = new URL(share.searchParams.get("text").split("\n").pop());
+      assert.deepEqual([...link.searchParams.keys()], ["duelo", "marca"]);
+      assert.equal(link.searchParams.get("duelo"), id);
+      assert.equal(
+        await p
+          .locator("#round-card .points")
+          .evaluate((e) => getComputedStyle(e).animationName),
+        "none",
+      );
+      await p.goto(link.href);
+      assert.equal(await p.innerText("#featured"), "Aceptar desafío");
     }
-    return ArcadeScores.missions();
-  });
-  assert.equal(before.days,1);
-  await p.reload();
-  await p.getByText('✓ Listo').waitFor();
-  await p.clock.setFixedTime(new Date('2026-12-23T03:00:00Z'));
-  await p.reload();
-  await p.locator('#daily').waitFor();
-  const after = await p.evaluate(() => ArcadeScores.missions());
-  assert.equal(after.done,false);
-  assert.notEqual(after.game,before.game);
-  assert.equal(after.played.length,1);
-  assert.equal(await p.locator('#badges span').count(),3);
-  await p.locator('#daily').click();
-  assert.equal(await p.locator('body').getAttribute('data-game'),after.game);
-});
+  },
+);

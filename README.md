@@ -18,3 +18,11 @@ Con Node 22 o posterior: `npm ci`, `npx playwright install chromium` y `npm test
 ## Publicación
 
 En Vercel usá la raíz del repositorio como sitio estático. Ya no hay redirecciones de mantenimiento. Revisá la vigencia de los cupones de Cofre Rush y Rem Runner antes de promocionarlos. Los códigos que se muestran en el navegador no son secretos ni comprobantes de compra.
+
+### Experiencia de jugador
+
+Inicio y Mi Arcade comparten el reto del día de Montevideo. Completar una partida inicia o mantiene la racha, aunque no se guarde en el ranking. El invitado recibe 20 XP por partida, 50 por cumplir el reto una vez al día y 30 cada tres días consecutivos. Cada 100 XP se sube de nivel. Los días sin jugar interrumpen la racha, no borran el máximo ni los XP.
+
+Los bonus son locales y no retroactivos. No modifican las marcas competitivas ni los XP de cuentas sincronizadas. Al limpiar el almacenamiento del navegador se pierde el progreso local.
+
+Compartir abre WhatsApp con un texto editable y un enlace `/?duelo=memory&marca=16` (ejemplo). El objetivo es igualar o mejorar la marca, usando menos intentos en Memory y menos milisegundos en Color Rush. Los enlaces no incluyen el alias, no certifican la marca y no publican resultados.

@@ -873,7 +873,8 @@ window.ArcadeGames.dodge = function ({
   };
   function loop(time) {
     if (!live) return;
-    const dt = Math.min(32, time - last || 16);
+    // A first animation frame can predate setup. Negative distance selects sector zero.
+    const dt = Math.max(0, Math.min(32, time - last || 16));
     last = time;
     if (time - spawn > Math.max(380, 700 - distance * 0.55)) {
       spawn = time;

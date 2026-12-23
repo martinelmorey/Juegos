@@ -1,6 +1,5 @@
-function renderProgress({ played, alias, avatar }) {
-  const xp = played * 20,
-    level = 1 + Math.floor(xp / 100);
+function renderProgress({ played, alias, avatar }, xp = played * 20) {
+  const level = 1 + Math.floor(xp / 100);
   const $ = (id) => document.getElementById(id);
   $("portrait").src =
     `/assets/neo/${avatarKeys.includes(avatar) ? avatar : "snake"}.png`;
@@ -69,7 +68,7 @@ function renderProgress({ played, alias, avatar }) {
   $("progress-tip").textContent =
     (scores.cloud
       ? "Sumás 20 XP por partida guardada en el ranking."
-      : "Sumás 20 XP por partida terminada en este navegador.") +
+      : "Sumás 20 XP por partida terminada en este navegador, 50 XP por el reto diario y 30 XP cada 3 días de racha.") +
     " Los XP no cambian tu posición.";
   if (!scores.enabled || scores.cloud) return;
   const redirectTo = location.origin + "/mi-arcade/";

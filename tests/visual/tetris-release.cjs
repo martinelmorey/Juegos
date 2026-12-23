@@ -154,7 +154,7 @@ test("Tetris exposes the arcade return path and loads the shared system before f
     assert.equal(await page.locator("main.game-shell").count(), 1);
     assert.equal(await page.getByRole("link", { name: /Volver al arcade/ }).getAttribute("href"), "../");
     const styles = await page.locator("link[rel=stylesheet]").evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
-    assert.deepEqual(styles, ["../arcade-system.css", "styles.css", "world.css", "../mobile-layout.css", "../rem-ui.css"]);
+    assert.deepEqual(styles, ["../arcade-system.css", "styles.css", "world.css", "../mobile-layout.css", "../rem-ui.css", "/player.css"]);
   } finally { await browser.close(); await server.close(); }
 });
 

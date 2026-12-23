@@ -40,3 +40,38 @@ const avatarKeys = [
   "pong",
   "simon",
 ];
+
+// Friendly links are not submissions. Only accept game-specific numeric goals.
+function challengeMark(
+  id,
+  raw = new URLSearchParams(location.search).get("marca"),
+) {
+  if (!/^\d{1,7}$/.test(raw)) return null;
+  const n = Number(raw);
+  const limits = new Map([
+    ["memory", [8, 5000]],
+    ["reaction", [80, 60000]],
+    ["math", [0, 10]],
+    ["pong", [0, 7]],
+    ["tic", [0, 3]],
+    ["connect", [0, 3]],
+    ["rps", [0, 3]],
+    ["maze", [0, 3000]],
+    ["snake", [0, 397]],
+    ["breakout", [0, 450]],
+    ["merge", [0, 50000]],
+    ["rem_runner", [0, 50000]],
+    ["simon", [0, 200]],
+    ["whack", [0, 500000]],
+  ]);
+  const [min, max] = limits.get(id) || [0, 1000000];
+  if (["tic", "connect"].includes(id) && n === 2) return null;
+  if ((id === "breakout" && n % 10) || (id === "merge" && n % 4)) return null;
+  return n >= min && n <= max ? n : null;
+}
+function challengeText(game, mark) {
+  return (
+    ArcadeScores.format(game, mark) +
+    (["memory", "reaction"].includes(game) ? " o menos" : " o más")
+  );
+}

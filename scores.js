@@ -90,42 +90,109 @@ window.ArcadeScores = (() => {
     run.score = score;
     run.done = true;
     run.victory = victory;
+    run.beforeXP = xp();
     run.daily = recordChallenge(run.game, score);
     if (!cloud) run.earned = recordGuest(run.game, score);
     window.dispatchEvent(new Event("runend"));
   }
-  // Separate from ranked marks, XP and public profiles. Day rolls over in Uruguay.
+  // Local rewards never modify the public ranking or signed account XP.
+  function xp() {
+    return progress().played * 20 + (cloud ? 0 : missions().bonus);
+  }
+  // Day rolls over in Uruguay.
   const challenges = [
-    ["snake", 3], ["merge", 256], ["memory", 24], ["pong", 4],
-    ["breakout", 100], ["tetris", 400], ["maze", 1800],
+    ["snake", 3],
+    ["merge", 256],
+    ["memory", 24],
+    ["pong", 4],
+    ["breakout", 100],
+    ["tetris", 400],
+    ["maze", 1800],
   ];
   function missions() {
     const parts = new Intl.DateTimeFormat("en-US", {
-      timeZone: "America/Montevideo", year: "numeric", month: "numeric", day: "numeric",
+      timeZone: "America/Montevideo",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
     }).formatToParts(new Date());
-    const date = Object.fromEntries(parts.map(({ type, value }) => [type, Number(value)]));
+    const date = Object.fromEntries(
+      parts.map(({ type, value }) => [type, Number(value)]),
+    );
     const day = Date.UTC(date.year, date.month - 1, date.day) / 86400000;
     const [game, goal] = challenges[day % challenges.length];
     const key = "rem-missions-v1:" + (userId || "guest");
     let data;
-    try { data = JSON.parse(raw(key)); } catch {}
-    const played = Array.isArray(data?.played) ? data.played.filter(v => typeof v === "string") : [];
+    try {
+      data = JSON.parse(raw(key));
+    } catch {}
+    const played = Array.isArray(data?.played)
+      ? data.played.filter((v) => typeof v === "string")
+      : [];
     const days = Number.isSafeInteger(data?.days) ? data.days : 0;
     const last = data?.last;
-    return { game, goal, day, key, played, days, last, done: last === day };
+    const count = (n) => (Number.isSafeInteger(n) && n > 0 ? n : 0);
+    const active = data?.active;
+    const streak =
+      active === day || active === day - 1 ? count(data?.streak) : 0;
+    return {
+      game,
+      goal,
+      day,
+      key,
+      played,
+      days,
+      last,
+      done: last === day,
+      active,
+      streak,
+      best: count(data?.best),
+      bonus: count(data?.bonus),
+    };
+  }
+  function watchDay(refresh) {
+    let day = missions().day;
+    const tick = () => {
+      if (document.hidden) return;
+      const current = missions().day;
+      if (current !== day) {
+        day = current;
+        refresh();
+      }
+    };
+    setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", tick);
   }
   function recordChallenge(game, score) {
     if (cloud && !userId) return false;
     const m = missions();
-    const won = !m.done && game === m.game &&
+    const won =
+      !m.done &&
+      game === m.game &&
       (game === "memory" ? score >= 8 && score <= m.goal : score >= m.goal);
+    const fresh = m.active !== m.day;
+    const streak = m.streak + Number(fresh);
+    const streakXP = !cloud && fresh && streak % 3 === 0 ? 30 : 0;
+    const dailyXP = !cloud && won ? 50 : 0;
     if (!m.played.includes(game)) m.played.push(game);
     try {
-      localStorage.setItem(m.key, JSON.stringify({
-        played: m.played, days: m.days + Number(won), last: won ? m.day : m.last,
-      }));
+      localStorage.setItem(
+        m.key,
+        JSON.stringify({
+          active: m.day,
+          streak,
+          best: Math.max(m.best, streak),
+          bonus: m.bonus + dailyXP + streakXP,
+          played: m.played,
+          days: m.days + Number(won),
+          last: won ? m.day : m.last,
+        }),
+      );
+      Object.assign(run, { dailyXP, streakXP, streak });
       return won;
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
   function raw(k) {
     try {
@@ -208,7 +275,13 @@ window.ArcadeScores = (() => {
   function format(game, n) {
     return (
       n +
-      (game === "memory" ? " intentos" : game === "reaction" ? " ms" : " pts")
+      (game === "memory"
+        ? " intentos"
+        : game === "reaction"
+          ? " ms"
+          : n === 1
+            ? " pt"
+            : " pts")
     );
   }
   async function save(name) {
@@ -281,6 +354,8 @@ window.ArcadeScores = (() => {
     },
     ranking,
     missions,
+    watchDay,
+    xp,
     begin,
     resume,
     finish,
