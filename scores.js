@@ -109,6 +109,44 @@ window.ArcadeScores = (() => {
     ["tetris", 400],
     ["maze", 1800],
   ];
+  // The Unix epoch was a Thursday. Week keys represent Monday in Montevideo.
+  const cups = [
+    ["Copa Retro", ["snake", "breakout", "tetris"]],
+    ["Copa Ingenio", ["memory", "merge", "math"]],
+    ["Copa Relámpago", ["reaction", "whack", "pong"]],
+    ["Copa Aventura", ["maze", "dodge", "rem_runner"]],
+  ];
+  function weekly(day, data) {
+    const week = Math.floor((day + 3) / 7);
+    const [name, games] = cups[week % cups.length];
+    const completed = games.filter(
+      (id) =>
+        data?.week === week &&
+        Array.isArray(data?.completed) &&
+        data.completed.includes(id),
+    );
+    const medals = Array.isArray(data?.medals)
+      ? [
+          ...new Set(
+            data.medals.filter(
+              (w) => Number.isSafeInteger(w) && w >= 0 && w <= week,
+            ),
+          ),
+        ]
+      : [];
+    return {
+      week,
+      name,
+      games,
+      completed,
+      medals,
+      daysLeft: 7 - ((day + 3) % 7),
+      trophies: cups.map(([title], i) => ({
+        title,
+        count: medals.filter((w) => w % cups.length === i).length,
+      })),
+    };
+  }
   function missions() {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: "America/Montevideo",
@@ -148,6 +186,7 @@ window.ArcadeScores = (() => {
       streak,
       best: count(data?.best),
       bonus: count(data?.bonus),
+      cup: weekly(day, data),
     };
   }
   function watchDay(refresh) {
@@ -174,11 +213,20 @@ window.ArcadeScores = (() => {
     const streak = m.streak + Number(fresh);
     const streakXP = !cloud && fresh && streak % 3 === 0 ? 30 : 0;
     const dailyXP = !cloud && won ? 50 : 0;
+    const { week, games, completed, medals, name } = m.cup;
+    const advanced = games.includes(game) && !completed.includes(game);
+    if (advanced) completed.push(game);
+    const champion =
+      advanced && completed.length === games.length && !medals.includes(week);
+    if (champion) medals.push(week);
     if (!m.played.includes(game)) m.played.push(game);
     try {
       localStorage.setItem(
         m.key,
         JSON.stringify({
+          week,
+          completed,
+          medals,
           active: m.day,
           streak,
           best: Math.max(m.best, streak),
@@ -189,6 +237,10 @@ window.ArcadeScores = (() => {
         }),
       );
       Object.assign(run, { dailyXP, streakXP, streak });
+      if (advanced)
+        run.cup = champion
+          ? `★ ${name} · ${medals.length === 1 ? "Prisma desbloqueada" : "Insignia ganada"}`
+          : `${name} · ${completed.length}/${games.length}`;
       return won;
     } catch {
       return false;

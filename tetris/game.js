@@ -2,6 +2,7 @@
   const COLS=10,ROWS=20,BLOCK=30,COLORS=[null,"#56ffcc","#60baff","#ffac60","#ffe570","#a5f477","#bf89ff","#ff6798"];
   const SHAPES=[null,[[1,1,1,1]],[[2,0,0],[2,2,2]],[[0,0,3],[3,3,3]],[[4,4],[4,4]],[[0,5,5],[5,5,0]],[[0,6,0],[6,6,6]],[[7,7,0],[0,7,7]]];
   const canvas=document.querySelector("#board"),ctx=canvas.getContext("2d"),nextCanvas=document.querySelector("#next"),nextCtx=nextCanvas.getContext("2d");
+  ArcadeClub.paint("tetris",canvas,colors=>COLORS.splice(1,7,...colors));
   const scoreEl=document.querySelector("#score"),linesEl=document.querySelector("#lines"),levelEl=document.querySelector("#level"),feedback=document.querySelector("#line-feedback");
   const overlay=document.querySelector("#overlay"),overlayTitle=document.querySelector("#overlay-title"),overlayCopy=document.querySelector("#overlay-copy"),startBtn=document.querySelector("#start-button"),pauseBtn=document.querySelector("#pause-button"),recordsToggle=document.querySelector("#records-toggle");
   const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)").matches;canvas.dataset.motion=reducedMotion?"reduced":"full";ctx.scale(BLOCK,BLOCK);nextCtx.scale(24,24);

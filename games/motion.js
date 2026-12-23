@@ -34,6 +34,7 @@ window.ArcadeGames.snake = function ({
   const c = canvas(400, 400),
     S = 20;
   c.canvas.setAttribute("aria-label", "Serpentario de energía REM");
+  const skin = ArcadeClub.paint("snake", c.canvas);
   c.canvas.dataset.head = "10,10";
   c.canvas.dataset.direction = "1,0";
   let body = [
@@ -187,7 +188,7 @@ window.ArcadeGames.snake = function ({
     }
     if (body.length > 1) {
       c.save();
-      c.strokeStyle = "#4deec7";
+      c.strokeStyle = skin?.[0] ?? "#4deec7";
       c.lineWidth = 14;
       c.lineCap = "round";
       c.lineJoin = "round";
@@ -213,7 +214,7 @@ window.ArcadeGames.snake = function ({
         16,
         16,
         6,
-        i % 2 ? "#24cfbc" : "#51ffb8",
+        skin.length ? skin[(i - 1) % skin.length] : i % 2 ? "#24cfbc" : "#51ffb8",
       );
       if (
         !arcadeMotion.matches &&
@@ -234,8 +235,8 @@ window.ArcadeGames.snake = function ({
     let h = body[0],
       hx = h.x * S + 1,
       hy = h.y * S + 1;
-    roundRect(c, hx, hy, 18, 18, 7, "#fff");
-    c.strokeStyle = "#4deec7";
+    roundRect(c, hx, hy, 18, 18, 7, skin?.[2] ?? "#fff");
+    c.strokeStyle = skin?.[0] ?? "#4deec7";
     c.lineWidth = 2;
     c.strokeRect(hx + 1, hy + 1, 16, 16);
     let px = -dir.y,
@@ -275,6 +276,7 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     paddleH = 160;
   const c = canvas(W, H);
   const court = c.canvas;
+  const skin = ArcadeClub.paint("pong", court);
   court.dataset.world = "pong";
   const rivals = [
     { name: "LUNA", speed: 3.4, lead: 0, color: "#ff80bc" },
@@ -445,17 +447,17 @@ window.ArcadeGames.pong = function ({ set, canvas, roundRect }) {
     c.fillStyle = "#fff";
     c.fillText(player + "  :  " + cpu, W / 2, 44);
     c.shadowBlur = 20;
-    c.shadowColor = "#4deec7";
-    roundRect(c, 24, me, 20, paddleH, 4, "#56ffcc");
+    c.shadowColor = skin?.[0] ?? "#4deec7";
+    roundRect(c, 24, me, 20, paddleH, 4, skin?.[0] ?? "#56ffcc");
     c.shadowColor = rival.color;
     roundRect(c, W - 44, ai, 20, paddleH, 4, rival.color);
     c.fillStyle = rival.color;
     c.fillText(rival.name, W - 107, 45);
-    drawComet(c, ball, ball.dx > 0 ? "#56ffcc" : "#ff659c");
+    drawComet(c, ball, skin?.[1] ?? (ball.dx > 0 ? "#56ffcc" : "#ff659c"));
     c.shadowColor = "#fff";
     c.beginPath();
     c.arc(ball.x, ball.y, 13, 0, 7);
-    c.fillStyle = "#fff";
+    c.fillStyle = skin?.[2] ?? "#fff";
     c.fill();
     c.shadowBlur = 0;
     if (!arcadeMotion.matches && flash && time - flash.at < 260) {

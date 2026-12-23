@@ -26,3 +26,9 @@ Inicio y Mi Arcade comparten el reto del día de Montevideo. Completar una parti
 Los bonus son locales y no retroactivos. No modifican las marcas competitivas ni los XP de cuentas sincronizadas. Al limpiar el almacenamiento del navegador se pierde el progreso local.
 
 Compartir abre WhatsApp con un texto editable y un enlace `/?duelo=memory&marca=16` (ejemplo). El objetivo es igualar o mejorar la marca, usando menos intentos en Memory y menos milisegundos en Color Rush. Los enlaces no incluyen el alias, no certifican la marca y no publican resultados.
+
+### Copa semanal y skins
+
+En Inicio, el acceso a la copa lleva a Mi Arcade → Mis skins. Cada lunes a las 00:00 de Montevideo rota la selección de tres juegos entre Retro, Ingenio, Relámpago y Aventura. Terminá una partida en cada uno, sin mínimo de puntos ni publicación en el ranking. Las repeticiones no cuentan dos veces. Al cambiar de semana se conserva la colección de insignias, no el avance parcial.
+
+Snake, Pong, Tetris y Cofre Rush se personalizan por separado. Clásica está disponible de entrada; Glaciar y Solar se habilitan en los niveles 2 y 3. La primera copa desbloquea Prisma para los cuatro. Las elecciones se aplican al abrir el juego, son locales a este navegador y perfil, y no cambian física, XP ni resultados. No hay clasificación pública de copas.

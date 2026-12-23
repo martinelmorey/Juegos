@@ -345,3 +345,86 @@ check(
     }
   },
 );
+
+check(
+  "Weekly medals are unique, change Monday in Uruguay and unlock permanent Prisma",
+  async (p) => {
+    await p.clock.setFixedTime(new Date("2026-12-28T02:59:59Z"));
+    await p.goto("/");
+    await p.click("#cup-link");
+    await p.waitForSelector("#club");
+    assert.ok(await p.isDisabled("#skins button:last-child"));
+    const before = await p.evaluate(() => {
+      const { games } = ArcadeScores.missions().cup;
+      for (const game of [games[0], games[0], games[1], games[2], games[2]]) {
+        ArcadeScores.begin(game);
+        ArcadeScores.finish(12);
+      }
+      return ArcadeScores.missions().cup;
+    });
+    assert.equal(before.medals.length, 1);
+    assert.equal(before.completed.length, 3);
+    await p.reload();
+    assert.equal(await p.locator("#medals [data-won=true]").count(), 1);
+    await p.click("#skins button:last-child");
+    await p.clock.setFixedTime(new Date("2026-12-28T03:00:00Z"));
+    await p.reload();
+    const after = await p.evaluate(() => ArcadeScores.missions().cup);
+    assert.notEqual(before.name, after.name);
+    assert.equal(after.daysLeft, 7);
+    assert.equal(after.completed.length, 0);
+    assert.deepEqual(after.medals, before.medals);
+    assert.equal(
+      await p.getAttribute("#skins button:last-child", "aria-pressed"),
+      "true",
+    );
+    await p.click("#skin-games [data-id=pong]");
+    assert.equal(
+      await p.getAttribute("#skins button:first-child", "aria-pressed"),
+      "true",
+    );
+  },
+);
+
+check(
+  "Skin picker locks by XP and paints actual board pixels without changing scores",
+  async (p) => {
+    await p.setViewportSize({ width: 320, height: 568 });
+    await p.addInitScript(() => {
+      Math.random = () => 0.01;
+    });
+    await p.goto("/mi-arcade/#club");
+    assert.ok(await p.isDisabled("#skins button:nth-child(2)"));
+    await p.evaluate(() => {
+      for (let i = 0; i < 10; i++) {
+        ArcadeScores.begin("simon");
+        ArcadeScores.finish(1);
+      }
+    });
+    for (const id of ["snake", "pong", "tetris", "maze"]) {
+      await p.goto("/mi-arcade/#club");
+      await p.click(`#skin-games [data-id=${id}]`);
+      assert.ok(await p.isEnabled("#skins button:nth-child(2)"));
+      assert.ok(await p.isDisabled("#skins button:last-child"));
+      await p.click("#skins button:nth-child(3)");
+      assert.equal(await p.evaluate(() => ArcadeScores.xp()), 200);
+      await p.click("#skin-play");
+      await p.waitForSelector("canvas[data-skin=Solar]");
+      if (id === "tetris") await p.click("#start-button");
+      await p.waitForFunction(() => {
+        const c = document.querySelector("canvas[data-skin=Solar]");
+        const pixels = c
+          .getContext("2d")
+          .getImageData(0, 0, c.width, c.height).data;
+        for (let i = 0; i < pixels.length; i += 4)
+          if (
+            pixels[i] === 255 &&
+            pixels[i + 1] === 145 &&
+            pixels[i + 2] === 66
+          )
+            return true;
+        return false;
+      });
+    }
+  },
+);

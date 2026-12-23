@@ -17,6 +17,7 @@
       <strong class="points"></strong>
       <div class="compare"></div>
       <div class="reward"></div>
+      <div class="cup-result"></div>
       <div class="level"></div>
     </div>
     <div class="track"><div></div></div>
@@ -72,6 +73,7 @@
   function updateLevel() {
     const run = scores.current;
     if (!run?.done) return;
+    el(".cup-result").textContent = run.cup || "";
     const xp = scores.xp(),
       level = Math.floor(xp / 100) + 1;
     const up = level > Math.floor(run.beforeXP / 100) + 1;

@@ -202,3 +202,4 @@ body[data-ui][data-game] #reward-panel:not([hidden]) {
 #reward-panel #grade {
   color: #9affd4;
 }
+#round-card .cup-result {color:#94edff;font-size:13px}

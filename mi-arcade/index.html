@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/rem-ui.css" />
     <link rel="stylesheet" href="/navigation.css" />
     <link rel="stylesheet" href="/mi-arcade/profile.css" />
+    <link rel="stylesheet" href="/club.css" />
   </head>
   <body>
     <main class="hub">
@@ -45,6 +46,25 @@
           <small id="streak-goal"></small>
           <div id="badges"></div>
           <small>Retos y logros guardados solo en este navegador.</small>
+        </section>
+        <section id="club" hidden aria-label="Copa semanal y skins">
+          <div id="cup">
+            <small>COPA SEMANAL · URUGUAY</small>
+            <h2 id="cup-title"></h2>
+            <p id="cup-note"></p>
+            <div id="cup-games"></div>
+            <p id="cup-prize"></p>
+            <div id="medals" aria-label="Insignias de copas"></div>
+          </div>
+          <div id="locker">
+            <h2>Mis skins</h2>
+            <p>Elegí un juego y equipá un estilo. No cambia el puntaje.</p>
+            <div id="skin-games" role="group" aria-label="Juego para personalizar"></div>
+            <div id="skins" role="group" aria-label="Estilos"></div>
+            <p id="skin-status" role="status"></p>
+            <a id="skin-play" class="hub-link"></a>
+            <small>Skins y copas guardadas en este navegador.</small>
+          </div>
         </section>
         <details id="login" hidden>
           <summary>Sincronizar mi progreso</summary>
@@ -118,5 +138,6 @@
     <script src="/navigation.js"></script>
     <script src="/mi-arcade/account.js"></script>
     <script src="/mi-arcade/profile.js"></script>
+    <script src="/club.js"></script>
   </body>
 </html>

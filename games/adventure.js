@@ -19,6 +19,7 @@ window.ArcadeGames.maze = function ({
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const ctx = canvas(380, 380),
     progress = document.createElement("div");
+  const skin = ArcadeClub.paint("maze", ctx.canvas);
   score.setAttribute("aria-label", "Puntaje restante");
   ctx.canvas.setAttribute("aria-label", "Mapa del Cofre Rush, nivel 1 de 3");
   progress.className = "maze-progress";
@@ -174,7 +175,7 @@ window.ArcadeGames.maze = function ({
         if (grid[y][x] === 1) {
           ctx.fillStyle = (x + y) % 2 ? "#40308e" : "#4d38a4";
           ctx.fillRect(x * unit, y * unit, unit, unit);
-          ctx.strokeStyle = "#9679ff";
+          ctx.strokeStyle = skin?.[1] ?? "#9679ff";
           ctx.lineWidth = Math.max(1, unit * 0.055);
           ctx.strokeRect(
             x * unit + unit * 0.08,
@@ -211,26 +212,39 @@ window.ArcadeGames.maze = function ({
         }
       }
     drawLoot(time, unit);
-    ctx.fillStyle = "#fff";
-    ctx.strokeStyle = "#4affc2";
-    ctx.lineWidth = Math.max(2, unit * 0.12);
-    ctx.beginPath();
-    ctx.arc(
-      player.x * unit + unit / 2,
-      player.y * unit + unit / 2,
-      unit * 0.27,
-      0,
-      7,
-    );
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#000";
-    ctx.fillRect(
-      player.x * unit + unit * 0.43,
-      player.y * unit + unit * 0.3,
-      unit * 0.14,
-      unit * 0.4,
-    );
+    if (skin.length) {
+      // Pixel explorer, aligned to the same cell as the classic marker.
+      const pixels = ["0011100", "0111110", "1111111", "1200021", "1222221", "0111110", "0100010"];
+      const step = unit / 9;
+      pixels.forEach((row, y) => {
+        for (let x = 0; x < row.length; x++) {
+          if (row[x] === "0") continue;
+          ctx.fillStyle = row[x] === "1" ? skin[0] : skin[2];
+          ctx.fillRect(player.x * unit + (x + 1) * step, player.y * unit + (y + 1) * step, step + 0.25, step + 0.25);
+        }
+      });
+    } else {
+      ctx.fillStyle = "#fff";
+      ctx.strokeStyle = "#4affc2";
+      ctx.lineWidth = Math.max(2, unit * 0.12);
+      ctx.beginPath();
+      ctx.arc(
+        player.x * unit + unit / 2,
+        player.y * unit + unit / 2,
+        unit * 0.27,
+        0,
+        7,
+      );
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#000";
+      ctx.fillRect(
+        player.x * unit + unit * 0.43,
+        player.y * unit + unit * 0.3,
+        unit * 0.14,
+        unit * 0.4,
+      );
+    }
     if (time - lastTime > 150) {
       lastTime = time;
       updateTelemetry(elapsed);
