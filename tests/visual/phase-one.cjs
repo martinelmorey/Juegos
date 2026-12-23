@@ -428,3 +428,21 @@ check(
     }
   },
 );
+
+check("Runner final grade only shows performance and points", async (p) => {
+  // Exercise the actual final-world result handler without shipping debug controls.
+  await p.route("**/rem-runner/src/main.js", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    await route.fulfill({
+      response,
+      body: body + "\nwindow.finishLastWorld = () => { save.unlocked = 3; startLevel(2); finish(); };",
+    });
+  });
+  await p.goto("/rem-runner/");
+  await p.evaluate(() => window.finishLastWorld());
+  await p.waitForSelector("#reward-panel");
+  assert.match(await p.innerText("#grade"), /^[^·]+ · \d+ PTS$/);
+  assert.doesNotMatch(await p.innerText("body"), /cup[oó]n|descuento|REM\d+(OFF|OHH)/i);
+  assert.equal(await p.innerText(".next-level"), "Volver al taller");
+});

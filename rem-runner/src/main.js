@@ -253,12 +253,7 @@ function finish() {
   save.unlocked = Math.max(save.unlocked, Math.min(3, levelIndex + 2));
   save.best[levelIndex] = Math.max(save.best[levelIndex] || 0, quality);
   persist();
-  gradeEl.textContent =
-    grade +
-    " · " +
-    score +
-    " PTS" +
-    (levelIndex === 2 ? " · CUPÓN REM20OFF" : "");
+  gradeEl.textContent = `${grade} · ${score} PTS`;
   rewardPanel.hidden = false;
   rewardPanel.scrollTop = 0;
   setMessage(grade + " · Pedido completado");

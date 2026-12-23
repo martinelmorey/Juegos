@@ -90,7 +90,7 @@
     maze: [
       "15",
       "Cofre Rush",
-      "Superá tres laberintos y llegá al cofre antes de que se agote tu mejor descuento.",
+      "Superá los tres laberintos y juntá gemas. Cuanto más rápido llegues al cofre, más puntos sumás.",
       "Usá las flechas. La llave abre la bóveda de la gema.",
     ],
     platformer: [

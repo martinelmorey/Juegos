@@ -1640,7 +1640,7 @@ body[data-game="maze"] #stage .maze-progress [aria-current] {
   #stage .hole[data-state="hit"]::after { animation: hit-points 390ms ease-out; }
   #stage .rps-choice[data-picked]::before { animation: reveal-pick 220ms ease-out; }
   #stage .reaction-box.state-result { animation: result-ring 320ms ease-out; }
-  #stage .maze-progress [aria-current="step"], #stage .coupon-win strong { animation: cabinet-confirm 250ms ease-out; }
+  #stage .maze-progress [aria-current="step"] { animation: cabinet-confirm 250ms ease-out; }
   #neo-result[data-kind="best"]::before { animation: reveal-pick 360ms ease-out; }
 }
 @keyframes draw-win { from { scale: 0 1; } }

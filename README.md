@@ -17,7 +17,7 @@ Con Node 22 o posterior: `npm ci`, `npx playwright install chromium` y `npm test
 
 ## Publicación
 
-En Vercel usá la raíz del repositorio como sitio estático. Ya no hay redirecciones de mantenimiento. Revisá la vigencia de los cupones de Cofre Rush y Rem Runner antes de promocionarlos. Los códigos que se muestran en el navegador no son secretos ni comprobantes de compra.
+En Vercel usá la raíz del repositorio como sitio estático. Ya no hay redirecciones de mantenimiento. Las recompensas actuales son internas del juego, sin descuentos ni premios canjeables.
 
 ### Experiencia de jugador
 

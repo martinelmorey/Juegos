@@ -140,10 +140,10 @@ test("Cofre Rush completes all three maze levels through touch controls", async 
         await page.waitForTimeout(50);
       }
     }
-    await page.locator(".coupon-win").waitFor({ state: "visible" });
-    const seconds = Number.parseFloat((await page.locator(".coupon-win small").textContent()).match(/[\d.]+/)[0]);
-    const expectedCoupon = seconds <= 30 ? "REM20OFF" : seconds <= 60 ? "REM15OFF" : "REM10OHH";
-    assert.equal(await page.locator(".coupon-win strong").textContent(), expectedCoupon);
+    await page.locator("#round-card").waitFor({ state: "visible" });
+    const summary = await page.locator("#round-card .compare").innerText();
+    const seconds = Number(summary.match(/([0-9]+\.[0-9]) s · Gemas [0-3]\/3/)[1]);
+    assert.doesNotMatch(await page.locator("body").innerText(), /cup[oó]n|descuento|REM\d+(OFF|OHH)/i);
     assert.equal(Number(await page.locator("#score").textContent()), Math.max(0, 3000 - Math.round(seconds * 10)));
     assert.match(await page.locator("#status").textContent(), /Completaste los 3 niveles/);
   } finally { await browser.close(); await server.close(); }

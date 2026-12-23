@@ -114,6 +114,10 @@
           : delta > 0
             ? `Mejoraste en ${scores.format(game, delta)}`
             : `Tu récord: ${scores.format(game, best)}`;
+    if (game === "maze") {
+      const summary = document.querySelector(".maze-progress")?.dataset.summary;
+      if (summary) el(".compare").append(document.createElement("br"), summary);
+    }
     const url = new URL("/", location.origin);
     url.searchParams.set("duelo", game);
     url.searchParams.set("marca", score);

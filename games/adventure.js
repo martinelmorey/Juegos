@@ -253,18 +253,8 @@ window.ArcadeGames.maze = function ({
   }
   function finish() {
     live = false;
-    let seconds = (playClock.now() - startTime) / 1000,
-      coupon =
-        seconds <= 30 ? "REM20OFF" : seconds <= 60 ? "REM15OFF" : "REM10OHH",
-      box = document.createElement("div");
-    box.className = "coupon-win";
-    box.innerHTML =
-      "<small>COFRE ABIERTO EN " +
-      seconds.toFixed(1) +
-      " SEGUNDOS</small><strong>" +
-      coupon +
-      "</strong><span>Copiá tu cupón de descuento · Gemas " + gems + "/3</span>";
-    stage.append(box);
+    const seconds = (playClock.now() - startTime) / 1000;
+    progress.dataset.summary = `${seconds.toFixed(1)} s · Gemas ${gems}/3`;
     set(
       Math.max(0, 3000 - Math.round(seconds * 10)),
       "¡Completaste los 3 niveles!",
